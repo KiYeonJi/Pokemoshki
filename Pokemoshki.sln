@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37614.0 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pokemoshki", "Pokemoshki\Pokemoshki.csproj", "{D47D2D67-1030-4127-9AF6-A0B537CA9AEB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D47D2D67-1030-4127-9AF6-A0B537CA9AEB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D47D2D67-1030-4127-9AF6-A0B537CA9AEB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D47D2D67-1030-4127-9AF6-A0B537CA9AEB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D47D2D67-1030-4127-9AF6-A0B537CA9AEB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E94FE703-4D7D-4EC1-95A5-A283C359DE1F}
+	EndGlobalSection
+EndGlobal

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Pokemoshki
 {
@@ -156,6 +157,82 @@ namespace Pokemoshki
             {
                 MessageBox.Show("Ошибка загрузки: " + ex.Message);
                 NextButton.Content = "Вперед";
+            }
+        }
+        //СТРОКА ПОИСКА ТУТ: 1 метод по кэшу ищет при кажд изменении текста, 2 метод ищет по апи при нажатии энтер
+        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            string request = SearchTextBox.Text.Trim();
+
+            // если строка пустая, то он снова всех показывает
+            if (string.IsNullOrEmpty(request))
+            {
+                DisplayCurrentPage();
+                return;
+            }
+
+            List<Pokemon> result = pokeAPI.SearchByNameInCache(request);
+
+            if (result.Count > 0)
+            {
+                DisplayPokemons(result);
+            }
+            else
+            {//если в кэше нету, то пусто. Можно нажать энтер, чтобы поискать по апи
+                PokemonListBox.Items.Clear();
+                PokemonListBox.Items.Add("Нажмите Enter чтобы произвести поиск по API...");
+            }
+        }
+        //снова асинк потому что по апи ищем без зависаний
+        private async void SearchTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                string request = SearchTextBox.Text.Trim();
+
+                if (string.IsNullOrEmpty(request))
+                {
+                    return;
+                }
+
+                //есть ли в кэше?
+                List<Pokemon> cached = pokeAPI.SearchByNameInCache(request);
+                if (cached.Count > 0)
+                {
+                    DisplayPokemons(cached);
+                    return;
+                }
+
+                //нету, просим через апи
+                SearchTextBox.IsEnabled = false;
+                PokemonListBox.Items.Clear();
+                PokemonListBox.Items.Add("Загрузка из API...");
+
+                try
+                {
+                    Pokemon pokemon = await pokeAPI.LoadPokemonByNameAsync(request);
+
+                    if (pokemon != null)
+                    {
+                        List<Pokemon> result = new List<Pokemon>();
+                        result.Add(pokemon);
+                        DisplayPokemons(result);
+                    }
+                    else
+                    {
+                        PokemonListBox.Items.Clear();
+                        PokemonListBox.Items.Add("Покемон не найден");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    PokemonListBox.Items.Clear();
+                    PokemonListBox.Items.Add("Ошибка: " + ex.Message);
+                }
+                finally
+                {
+                    SearchTextBox.IsEnabled = true;
+                }
             }
         }
     }

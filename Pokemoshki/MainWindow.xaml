@@ -29,7 +29,10 @@
                         <TextBox x:Name="SearchTextBox" 
                                  Width="300" 
                                  Height="28" 
-                                 FontSize="14"/>
+                                 FontSize="14"
+                                 ToolTip="Введите имя на латинице"
+                                 TextChanged="SearchTextBox_TextChanged"
+                                 KeyDown="SearchTextBox_KeyDown"/>
                     </StackPanel>
 
                     <ListBox Grid.Row="2" Name="PokemonListBox" FontSize="14"/>

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace Pokemoshki
 {
@@ -15,12 +16,14 @@ namespace Pokemoshki
         private string cacheFilePath = "pokemon_cache.json";
 
         private int currentPage = 1; // счетчик страничек
-        private int pokemonOnPage = 20; //кол-во покемонов на странице
+        private int pokemonOnPage = 21; //кол-во покемонов на странице
+
 
         public MainWindow()
         {
             InitializeComponent();
             pokeAPI = new PokeAPI();
+            PageNum.Text = "1";
 
             LoadCatalog();
         }
@@ -65,7 +68,7 @@ namespace Pokemoshki
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка загрузки: " + ex.Message);
+                ShowMessage("Ошибка загрузки: " + ex.Message);
                 NextButton.IsEnabled = true;
                 NextButton.Content = "Вперед";
             }
@@ -74,11 +77,12 @@ namespace Pokemoshki
         // метод показывает только текущую страницу из кэша (от стартового индекса до конечного)
         private void DisplayCurrentPage()
         {
+            PokemonCardsPanel.Children.Clear();
+
             List<Pokemon> cachedPokemons = pokeAPI.GetCachedPokemons();
 
             if (cachedPokemons == null || cachedPokemons.Count == 0)
             {
-                PokemonListBox.Items.Clear();
                 return;
             }
 
@@ -86,35 +90,34 @@ namespace Pokemoshki
 
             if (startIndex >= cachedPokemons.Count)
             {
-                PokemonListBox.Items.Clear();
                 return;
             }
 
             int pokemonToShowCount = Math.Min(pokemonOnPage, cachedPokemons.Count - startIndex);
             List<Pokemon> pagePokemons = cachedPokemons.GetRange(startIndex, pokemonToShowCount);
 
-            DisplayPokemons(pagePokemons);
+            foreach (Pokemon pokemon in pagePokemons)
+            {
+                PokemonCardControl card = new PokemonCardControl();
+                card.SetPokemonCard(pokemon);
+                PokemonCardsPanel.Children.Add(card);
+            }
 
             PrevButton.IsEnabled = currentPage > 1;
             NextButton.IsEnabled = cachedPokemons.Count >= currentPage * pokemonOnPage;
         }
-        
-        // отображение пока дурацкое простое просто строчки имен, чисто проверить работоспособность апи
-        private void DisplayPokemons(List<Pokemon> pokemons)
+        //метод для отображения текста в месте где юзерконртолы
+        private void ShowMessage(string message)
         {
-            PokemonListBox.Items.Clear();
+            PokemonCardsPanel.Children.Clear();
 
-            foreach (Pokemon pokemon in pokemons)
-            {
-                string displayText = pokemon.Name + " " + pokemon.Type1;
-                if (pokemon.Type2 != null)
-                {
-                    displayText += "/" + pokemon.Type2;
-                }
-                displayText += " BST: " + pokemon.BST;
+            TextBlock textBlock = new TextBlock();
+            textBlock.Text = message;
+            textBlock.FontSize = 16;
+            textBlock.Foreground = new SolidColorBrush(Colors.Gray);
+            textBlock.Margin = new Thickness(10);
 
-                PokemonListBox.Items.Add(displayText);
-            }
+            PokemonCardsPanel.Children.Add(textBlock);
         }
 
         private void PrevButton_Click(object sender, RoutedEventArgs e)
@@ -122,6 +125,7 @@ namespace Pokemoshki
             if (currentPage > 1)
             {
                 currentPage--;
+                PageNum.Text = currentPage.ToString();
                 DisplayCurrentPage();
             }
         }
@@ -130,11 +134,13 @@ namespace Pokemoshki
         {
             List<Pokemon> cachedPokemons = pokeAPI.GetCachedPokemons();
 
+
             // eсли след cтраница по колву покемонов уже есть в кэше, то просто показываю ее
             if (cachedPokemons.Count >= (currentPage + 1) * pokemonOnPage)
             {
                 currentPage++;
                 DisplayCurrentPage();
+                PageNum.Text = currentPage.ToString();
                 return;
             }
 
@@ -149,13 +155,14 @@ namespace Pokemoshki
                 await pokeAPI.LoadPokemonsRangeAsync(nextId, endId);
 
                 currentPage++;
+                PageNum.Text = currentPage.ToString();
                 DisplayCurrentPage();
 
                 NextButton.Content = "Вперед";
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка загрузки: " + ex.Message);
+                ShowMessage("Ошибка загрузки: " + ex.Message);
                 NextButton.Content = "Вперед";
             }
         }
@@ -171,16 +178,22 @@ namespace Pokemoshki
                 return;
             }
 
+            PokemonCardsPanel.Children.Clear();
             List<Pokemon> result = pokeAPI.SearchByNameInCache(request);
 
             if (result.Count > 0)
             {
-                DisplayPokemons(result);
+                foreach (Pokemon pokemon in result)
+                {
+                    PokemonCardControl card = new PokemonCardControl();
+                    card.SetPokemonCard(pokemon);
+                    PokemonCardsPanel.Children.Add(card);
+                }
             }
             else
             {//если в кэше нету, то пусто. Можно нажать энтер, чтобы поискать по апи
-                PokemonListBox.Items.Clear();
-                PokemonListBox.Items.Add("Нажмите Enter чтобы произвести поиск по API...");
+                PokemonCardsPanel.Children.Clear();
+                ShowMessage("Нажмите Enter, чтобы произвести поиск по API...");
             }
         }
         //снова асинк потому что по апи ищем без зависаний
@@ -199,14 +212,20 @@ namespace Pokemoshki
                 List<Pokemon> cached = pokeAPI.SearchByNameInCache(request);
                 if (cached.Count > 0)
                 {
-                    DisplayPokemons(cached);
+                    PokemonCardsPanel.Children.Clear();
+                    foreach (Pokemon pokemon in cached)
+                    {
+                        PokemonCardControl card = new PokemonCardControl();
+                        card.SetPokemonCard(pokemon);
+                        PokemonCardsPanel.Children.Add(card);
+                    }
                     return;
                 }
 
                 //нету, просим через апи
                 SearchTextBox.IsEnabled = false;
-                PokemonListBox.Items.Clear();
-                PokemonListBox.Items.Add("Загрузка из API...");
+                PokemonCardsPanel.Children.Clear();
+                ShowMessage("Загрузка из API...");
 
                 try
                 {
@@ -214,20 +233,21 @@ namespace Pokemoshki
 
                     if (pokemon != null)
                     {
-                        List<Pokemon> result = new List<Pokemon>();
-                        result.Add(pokemon);
-                        DisplayPokemons(result);
+                        PokemonCardsPanel.Children.Clear();
+                        PokemonCardControl card = new PokemonCardControl();
+                        card.SetPokemonCard(pokemon);
+                        PokemonCardsPanel.Children.Add(card);
                     }
                     else
                     {
-                        PokemonListBox.Items.Clear();
-                        PokemonListBox.Items.Add("Покемон не найден");
+                        PokemonCardsPanel.Children.Clear();
+                        ShowMessage("Покемон не найден");
                     }
                 }
                 catch (Exception ex)
                 {
-                    PokemonListBox.Items.Clear();
-                    PokemonListBox.Items.Add("Ошибка: " + ex.Message);
+                    PokemonCardsPanel.Children.Clear();
+                    ShowMessage("Ошибка: " + ex.Message);
                 }
                 finally
                 {

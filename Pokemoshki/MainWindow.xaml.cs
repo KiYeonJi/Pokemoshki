@@ -26,13 +26,12 @@ namespace Pokemoshki
             PageNum.Text = "1";
 
             team.TeamUpdated += Team_TeamUpdated;
-            
+            UpdateTeamSlots();
             LoadCatalog();
         }
         private void Team_TeamUpdated(object sender, EventArgs e)
         {
-            //обновление команды в юай тут будет
-            MessageBox.Show("Сейчас в команде " + team.Count + " покемонов.");
+            UpdateTeamSlots();
         }
         private void Card_AddButtonClicked(object sender, Pokemon pokemon)
         {
@@ -202,6 +201,7 @@ namespace Pokemoshki
                 {
                     PokemonCardControl card = new PokemonCardControl();
                     card.SetPokemonCard(pokemon);
+                    card.AddButtonClicked += Card_AddButtonClicked;
                     PokemonCardsPanel.Children.Add(card);
                 }
             }
@@ -232,6 +232,7 @@ namespace Pokemoshki
                     {
                         PokemonCardControl card = new PokemonCardControl();
                         card.SetPokemonCard(pokemon);
+                        card.AddButtonClicked += Card_AddButtonClicked;
                         PokemonCardsPanel.Children.Add(card);
                     }
                     return;
@@ -251,6 +252,7 @@ namespace Pokemoshki
                         PokemonCardsPanel.Children.Clear();
                         PokemonCardControl card = new PokemonCardControl();
                         card.SetPokemonCard(pokemon);
+                        card.AddButtonClicked += Card_AddButtonClicked;
                         PokemonCardsPanel.Children.Add(card);
                     }
                     else
@@ -269,6 +271,35 @@ namespace Pokemoshki
                     SearchTextBox.IsEnabled = true;
                 }
             }
+        }
+
+        public void UpdateTeamSlots()
+        {
+            TeamSlotsPanel.Children.Clear();
+            List<Pokemon> pokemons = team.GetPokemons();
+
+            for (int i = 0; i < 6; i++)
+            {
+                PokemonInTeamControl slot = new PokemonInTeamControl();
+
+                if (i < pokemons.Count)
+                {
+                    slot.SetPokemonCard(pokemons[i]);
+                    slot.RemoveButtonClicked += Slot_RemoveButtonClicked;
+                }
+                else
+                {
+                    slot.SetPokemonCard(null); // пустой слот
+                }
+
+                TeamSlotsPanel.Children.Add(slot);
+            }
+
+            Title.Text = "Моя команда (" + pokemons.Count + "/6)";
+        }
+        private void Slot_RemoveButtonClicked(object sender, string pokemonName)
+        {
+            team.Remove(pokemonName);
         }
     }
 }

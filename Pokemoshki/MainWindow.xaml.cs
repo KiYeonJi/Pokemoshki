@@ -14,10 +14,10 @@ namespace Pokemoshki
     {
         private PokeAPI pokeAPI;
         private string cacheFilePath = "pokemon_cache.json";
+        private Team team = new Team();
 
         private int currentPage = 1; // счетчик страничек
         private int pokemonOnPage = 21; //кол-во покемонов на странице
-
 
         public MainWindow()
         {
@@ -25,7 +25,22 @@ namespace Pokemoshki
             pokeAPI = new PokeAPI();
             PageNum.Text = "1";
 
+            team.TeamUpdated += Team_TeamUpdated;
+            
             LoadCatalog();
+        }
+        private void Team_TeamUpdated(object sender, EventArgs e)
+        {
+            //обновление команды в юай тут будет
+            MessageBox.Show("Сейчас в команде " + team.Count + " покемонов.");
+        }
+        private void Card_AddButtonClicked(object sender, Pokemon pokemon)
+        {
+            bool result = team.Add(pokemon);
+            if (!result)
+            {
+                MessageBox.Show("Не удалось добавить(макс. 6 покемонов)");
+            }
         }
 
         private void LoadCatalog()
@@ -100,6 +115,7 @@ namespace Pokemoshki
             {
                 PokemonCardControl card = new PokemonCardControl();
                 card.SetPokemonCard(pokemon);
+                card.AddButtonClicked += Card_AddButtonClicked;
                 PokemonCardsPanel.Children.Add(card);
             }
 
@@ -133,7 +149,6 @@ namespace Pokemoshki
         private async void NextButton_Click(object sender, RoutedEventArgs e)
         {
             List<Pokemon> cachedPokemons = pokeAPI.GetCachedPokemons();
-
 
             // eсли след cтраница по колву покемонов уже есть в кэше, то просто показываю ее
             if (cachedPokemons.Count >= (currentPage + 1) * pokemonOnPage)

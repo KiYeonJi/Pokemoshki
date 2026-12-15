@@ -7,7 +7,7 @@
 
     <Grid Margin="10">
         <TabControl FontSize="15">
-            <!-- набросок каталога-->
+            <!-- каталог-->
             <TabItem Header="Каталог покемонов">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -57,7 +57,7 @@
             </TabItem>
 
             <!-- пока ниче нету во второй вкладке-->
-            <TabItem Header="Создать свою команду"/>
+            <TabItem Header="Моя команда"/>
             <!--и тут пока нету-->
             <TabItem Header="Сравнение команд"/>
 

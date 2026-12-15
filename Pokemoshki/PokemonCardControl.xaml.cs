@@ -11,9 +11,14 @@ namespace Pokemoshki
         {
             InitializeComponent();
         }
+        
+        public Pokemon CurrentPokemon { get; private set; } // поле для хранения текущего покемона, чтобы добавлять его в команду
+        
+        public event EventHandler<Pokemon> AddButtonClicked; // событие: пользователь нажал "+ В команду"
 
         public void SetPokemonCard(Pokemon pokemon)
         {
+            CurrentPokemon = pokemon; // запоминается покемон вот тут
             NameText.Text = pokemon.Name;
 
             string types = pokemon.Type1;
@@ -49,7 +54,10 @@ namespace Pokemoshki
 
         private void AddButton_Click(object sender, RoutedEventArgs e)
         {
-
+            if (AddButtonClicked != null)
+            {
+                AddButtonClicked(this, CurrentPokemon);
+            }
         }
     }
 }

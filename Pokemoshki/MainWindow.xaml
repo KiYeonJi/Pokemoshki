@@ -64,6 +64,8 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
@@ -75,10 +77,32 @@
 
                     <UniformGrid x:Name="TeamSlotsPanel" Grid.Row="1" 
                                  Rows="1" Columns="6" 
-                                 Margin="0,0,0,15" />
+                                 Margin="0,0,0,5" />
+
+                    <Border Height="1" Grid.Row="2" Background="#FFABABAB" Margin="0,5,0,10" />
+
+                    <StackPanel Grid.Row="3" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,0,0,15">
+                        <Button x:Name="SaveTeamButton"
+                                Content="Сохранить команду" Height="35"
+                                FontSize="14" Padding="15,5"
+                                Margin="0,0,10,0"
+                                Click="SaveTeamButton_Click"/>
+
+                        <Button x:Name="LoadTeamButton"
+                                Content="Загрузить команду"
+                                Height="35" FontSize="14"
+                                Padding="15,5" Margin="0,0,10,0"
+                                Click="LoadTeamButton_Click"/>
+
+                        <Button x:Name="ClearTeamButton"
+                                Content="Очистить команду"
+                                Height="35" FontSize="14"
+                                Padding="15,5"
+                                Click="ClearTeamButton_Click"/>
+                    </StackPanel>
 
                     <!--пока ниче нету тут-->
-                    <TextBlock Grid.Row="2" 
+                    <TextBlock Grid.Row="4" 
                                Text="Здесь будет анализ слабостей"
                                VerticalAlignment="Top" />
                 </Grid>

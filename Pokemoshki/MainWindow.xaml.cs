@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -14,7 +15,11 @@ namespace Pokemoshki
     {
         private PokeAPI pokeAPI;
         private string cacheFilePath = "pokemon_cache.json";
+
         private Team team = new Team();
+
+        private TeamSaver teamSaver = new TeamSaver();
+        private string teamFilePath = "myTeam.json";
 
         private int currentPage = 1; // счетчик страничек
         private int pokemonOnPage = 21; //кол-во покемонов на странице
@@ -28,18 +33,6 @@ namespace Pokemoshki
             team.TeamUpdated += Team_TeamUpdated;
             UpdateTeamSlots();
             LoadCatalog();
-        }
-        private void Team_TeamUpdated(object sender, EventArgs e)
-        {
-            UpdateTeamSlots();
-        }
-        private void Card_AddButtonClicked(object sender, Pokemon pokemon)
-        {
-            bool result = team.Add(pokemon);
-            if (!result)
-            {
-                MessageBox.Show("Не удалось добавить(макс. 6 покемонов)");
-            }
         }
 
         private void LoadCatalog()
@@ -164,7 +157,7 @@ namespace Pokemoshki
             try
             {
                 int nextId = cachedPokemons.Count + 1;
-                int endId = nextId + pokemonOnPage-1;
+                int endId = nextId + pokemonOnPage - 1;
 
                 await pokeAPI.LoadPokemonsRangeAsync(nextId, endId);
 
@@ -180,7 +173,7 @@ namespace Pokemoshki
                 NextButton.Content = "Вперед";
             }
         }
-        //СТРОКА ПОИСКА ТУТ: 1 метод по кэшу ищет при кажд изменении текста, 2 метод ищет по апи при нажатии энтер
+        //СТРОКА ПОИСКА ТУТ: 1 метод по кэшу ищет при кажд изменении текста
         private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             string request = SearchTextBox.Text.Trim();
@@ -211,7 +204,7 @@ namespace Pokemoshki
                 ShowMessage("Нажмите Enter, чтобы произвести поиск по API...");
             }
         }
-        //снова асинк потому что по апи ищем без зависаний
+        //2 метод ищет по апи при нажатии энтер. снова асинк потому что по апи ищем без зависаний
         private async void SearchTextBox_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
@@ -272,7 +265,7 @@ namespace Pokemoshki
                 }
             }
         }
-
+        // Слоты в команде обновляются этим методом
         public void UpdateTeamSlots()
         {
             TeamSlotsPanel.Children.Clear();
@@ -297,9 +290,100 @@ namespace Pokemoshki
 
             Title.Text = "Моя команда (" + pokemons.Count + "/6)";
         }
+        private void Team_TeamUpdated(object sender, EventArgs e)
+        {
+            UpdateTeamSlots();
+        }
+        private void Card_AddButtonClicked(object sender, Pokemon pokemon)
+        {
+            bool result = team.Add(pokemon);
+            if (!result)
+            {
+                MessageBox.Show("Не удалось добавить(макс. 6 покемонов)");
+            }
+        }
         private void Slot_RemoveButtonClicked(object sender, string pokemonName)
         {
             team.Remove(pokemonName);
+        }
+
+        //cохранение/загрузка в джсон
+        private void SaveTeamButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (team.Count == 0)
+            {
+                MessageBox.Show("Команда пуста");
+                return;
+            }
+
+            SaveFileDialog dialog = new SaveFileDialog();
+            dialog.Filter = "JSON файлы|*.json|Все файлы|*.*";
+            dialog.FileName = "my_team.json";
+            dialog.DefaultExt = ".json";
+            dialog.Title = "Сохранить команду";
+
+            bool? result = dialog.ShowDialog();
+            if (result == true)
+            {
+                try
+                {
+                    teamSaver.SaveTeam(team, dialog.FileName);
+                    MessageBox.Show("Команда сохранена в файл:\n" + dialog.FileName);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка сохранения: " + ex.Message);
+                }
+            }
+        }
+
+        private void LoadTeamButton_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog dialog = new OpenFileDialog();
+            dialog.Filter = "JSON файлы|*.json|Все файлы|*.*";
+            dialog.Title = "Загрузить команду";
+
+            bool? result = dialog.ShowDialog();
+            if (result == true)
+            {
+                try
+                {
+                    Team loadedTeam = teamSaver.LoadTeam(dialog.FileName);
+
+                    if (loadedTeam.Count == 0)
+                    {
+                        MessageBox.Show("Файл пуст");
+                        return;
+                    }
+
+                    team.Clear();
+                    foreach (Pokemon pokemon in loadedTeam.GetPokemons())
+                    {
+                        team.Add(pokemon);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка загрузки: " + ex.Message);
+                }
+            }
+        }
+        //кнопка очистки команды
+        private void ClearTeamButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (team.Count == 0)
+            {
+                MessageBox.Show("Команда уже пуста");
+                return;
+            }
+
+            MessageBoxResult confirm = MessageBox.Show("Очистить всю команду?", "Подтверждение", MessageBoxButton.YesNo);
+
+            if (confirm == MessageBoxResult.Yes)
+            {
+                team.Clear();
+            }
+
         }
     }
 }

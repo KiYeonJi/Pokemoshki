@@ -33,6 +33,32 @@
                                  ToolTip="Введите имя на латинице"
                                  TextChanged="SearchTextBox_TextChanged"
                                  KeyDown="SearchTextBox_KeyDown"/>
+                        
+                        <!--фильтрация по типу-->
+                        <TextBlock Grid.Row="1" Text="Тип:" VerticalAlignment="Center" Margin="15,0,5,0" FontSize="14"/>
+                        <ComboBox Grid.Row="1" x:Name="TypeFilterComboBox" 
+                                  Width="150" Height="28"
+                                  SelectionChanged="TypeFilterComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Все типы" IsSelected="True"/>
+                            <ComboBoxItem Content="normal"/>
+                            <ComboBoxItem Content="fire"/>
+                            <ComboBoxItem Content="water"/>
+                            <ComboBoxItem Content="electric"/>
+                            <ComboBoxItem Content="grass"/>
+                            <ComboBoxItem Content="ice"/>
+                            <ComboBoxItem Content="fighting"/>
+                            <ComboBoxItem Content="poison"/>
+                            <ComboBoxItem Content="ground"/>
+                            <ComboBoxItem Content="flying"/>
+                            <ComboBoxItem Content="psychic"/>
+                            <ComboBoxItem Content="bug"/>
+                            <ComboBoxItem Content="rock"/>
+                            <ComboBoxItem Content="ghost"/>
+                            <ComboBoxItem Content="dragon"/>
+                            <ComboBoxItem Content="dark"/>
+                            <ComboBoxItem Content="steel"/>
+                            <ComboBoxItem Content="fairy"/>
+                        </ComboBox>
                     </StackPanel>
 
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">

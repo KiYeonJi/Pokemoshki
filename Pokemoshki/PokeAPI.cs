@@ -177,5 +177,20 @@ namespace Pokemoshki
         {
             return cachePokemons;
         }
+
+        //метод для поиска покемонов в кэше по фильтру по типу
+        public List<Pokemon> FilterByTypeInCache(string typeName)
+        {
+            List<Pokemon> result = new List<Pokemon>();
+
+            foreach (Pokemon pokemon in cachePokemons)
+            {
+                if (pokemon.Type1 == typeName || pokemon.Type2 == typeName)
+                {
+                    result.Add(pokemon);
+                }
+            }
+            return result;
+        }
     }
 }

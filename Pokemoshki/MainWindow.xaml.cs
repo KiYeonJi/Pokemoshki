@@ -27,11 +27,13 @@ namespace Pokemoshki
         public MainWindow()
         {
             InitializeComponent();
+            
             pokeAPI = new PokeAPI();
             PageNum.Text = "1";
 
             team.TeamUpdated += Team_TeamUpdated;
             UpdateTeamSlots();
+            
             LoadCatalog();
         }
 
@@ -458,6 +460,36 @@ namespace Pokemoshki
             else
             {
                 RecommendationsText.Text = "Рекомендаций нет";
+            }
+        }
+        private void TypeFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (PokemonCardsPanel == null) return;
+            if (TypeFilterComboBox.SelectedItem == null) return;
+
+            ComboBoxItem selectedItem = (ComboBoxItem)TypeFilterComboBox.SelectedItem;
+            string typeName = (string)selectedItem.Content;
+
+            if (typeName == "Все типы")
+            {
+                DisplayCurrentPage();
+                return;
+            }
+
+            PokemonCardsPanel.Children.Clear();
+            List<Pokemon> filtered = pokeAPI.FilterByTypeInCache(typeName);
+
+            foreach (Pokemon pokemon in filtered)
+            {
+                PokemonCardControl card = new PokemonCardControl();
+                card.SetPokemonCard(pokemon);
+                card.AddButtonClicked += Card_AddButtonClicked;
+                PokemonCardsPanel.Children.Add(card);
+            }
+
+            if (filtered.Count == 0)
+            {
+                ShowMessage("Покемонов типа " + typeName + " в кэше нет. Подгрузите страницы");
             }
         }
     }

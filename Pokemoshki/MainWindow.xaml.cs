@@ -385,5 +385,80 @@ namespace Pokemoshki
             }
 
         }
+
+        private void AnalyzeButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (team.Count == 0)
+            {
+                MessageBox.Show("Добавьте покемонов в команду");
+                return;
+            }
+
+            TeamAnalyzer.WeaknessesAnalysis analysis = TeamAnalyzer.AnalyzeTeam(team);
+
+            //текст для слабостей
+            string weaknessesText = "";
+            var sortedWeaknesses = analysis.Weaknesses.OrderByDescending(x => x.Value).ToList(); //сортировка слабостей по убыванию
+            if (sortedWeaknesses.Count > 0)
+            {
+                foreach (var weakness in sortedWeaknesses)
+                {
+                    weaknessesText += $"- {weakness.Key} ({weakness.Value:F1})\n";
+                }
+            }
+            else
+            {
+                weaknessesText = "Нет выраженных слабостей";
+            }
+            WeaknessesText.Text = weaknessesText;
+            
+            //текст для нейтральных сторон
+            string neutralText = "";
+            var sortedNeutral = analysis.Neutral.OrderByDescending(x => x.Value).ToList();
+            if (sortedNeutral.Count > 0)
+            {
+                foreach (var neutral in sortedNeutral)
+                {
+                    neutralText += $"- {neutral.Key} ({neutral.Value:F1})\n";
+                }
+            }
+            else
+            {
+                neutralText = "Нет нейтральных типов";
+            }
+            NeutralText.Text = neutralText;
+            
+            //текст для устойчивостей
+            string resistancesText = "";
+            var sortedResistances = analysis.Resistances.OrderByDescending(x => x.Value).ToList();
+            if (sortedResistances.Count > 0)
+            {
+                foreach (var resistance in sortedResistances)
+                {
+                    resistancesText += $"- {resistance.Key} ({resistance.Value:F1})\n";
+                }
+            }
+            else
+            {
+                resistancesText = "Нет выраженных устойчивостей";
+            }
+            ResistancesText.Text = resistancesText;
+            
+            //рекомендации
+            List<string> recommendations = TeamAnalyzer.GetRecommendations(team, analysis);
+            if (recommendations.Count > 0)
+            {
+                string recText = "";
+                foreach (string rec in recommendations)
+                {
+                    recText += "- " + rec + "\n";
+                }
+                RecommendationsText.Text = recText;
+            }
+            else
+            {
+                RecommendationsText.Text = "Рекомендаций нет";
+            }
+        }
     }
 }

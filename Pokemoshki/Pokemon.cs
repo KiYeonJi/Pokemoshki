@@ -49,18 +49,5 @@ namespace Pokemoshki
             Speed = speed;
             SpriteUrl = spriteUrl;
         }
-        public override string ToString()
-        {
-            string types;
-            if (Type2 != null)
-            {
-                types = Type1 + "/" + Type2;
-            }
-            else
-            {
-                types = Type1;
-            }
-            return Name + "[" + Id + "]" + " (" + types + "), BST=" + BST;
-        }
     }
 }

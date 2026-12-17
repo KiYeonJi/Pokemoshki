@@ -14,7 +14,7 @@ namespace Pokemoshki
         
         public Pokemon CurrentPokemon { get; private set; } // поле для хранения текущего покемона, чтобы добавлять его в команду
         
-        public event EventHandler<Pokemon> AddButtonClicked; // событие: пользователь нажал "+ В команду"
+        public event EventHandler<Pokemon> AddButtonClicked; // событие: пользователь нажал "+ в команду"
 
         public void SetPokemonCard(Pokemon pokemon)
         {

@@ -21,11 +21,15 @@ namespace Pokemoshki
         {
             InitializeComponent();
         }
+        public bool HideRemoveButton { get; set; } // свойство-флаг для скрытия кнопки удалить с карточек в 3 вкладке
 
         public event EventHandler<string> RemoveButtonClicked; // событие: нажали "удалить"
 
-        public void SetPokemonCard(Pokemon pokemon)
+        public void SetPokemonCard(Pokemon pokemon, bool hideRemoveButton = false) //по умолчанию false, чтобы кнопка была видна,
+                                                                                   //если значение не передали при вызове
         {
+            HideRemoveButton = hideRemoveButton;
+
             if (pokemon == null)
             {
                 //пустой слот если покемона нет
@@ -72,6 +76,12 @@ namespace Pokemoshki
                 RemoveButton.Tag = pokemon.Name; // сохранение имени покемона в тэг кнопки для обработчика
             }
             
+            if (RemoveButton != null)
+            {
+                if (hideRemoveButton) RemoveButton.Visibility = Visibility.Collapsed;
+                else RemoveButton.Visibility = Visibility.Visible;
+            }
+
         }
 
         private void RemoveButton_Click(object sender, RoutedEventArgs e)

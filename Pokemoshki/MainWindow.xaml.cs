@@ -17,9 +17,9 @@ namespace Pokemoshki
         private string cacheFilePath = "pokemon_cache.json";
 
         private Team team = new Team();
+        private List<Pokemon> enemyTeam = new List<Pokemon>();
 
         private TeamSaver teamSaver = new TeamSaver();
-        private string teamFilePath = "myTeam.json";
 
         private int currentPage = 1; // счетчик страничек
         private int pokemonOnPage = 21; //кол-во покемонов на странице
@@ -31,12 +31,16 @@ namespace Pokemoshki
             pokeAPI = new PokeAPI();
             PageNum.Text = "1";
 
-            team.TeamUpdated += Team_TeamUpdated;
+            team.TeamUpdated += Team_TeamUpdated; //для вкладки 2 (слоты с кнопками)
+            team.TeamUpdated += Team_BattleTeamUpdated; //для вкладки 3(при смене команды во вкладке 2, 3 тоже будет меняться)(слоты без кнопок)
             UpdateTeamSlots();
-            
+
+            InitializeBattlePanels(); // чтобы в 3 вкладке при запуске событие все равно срабатывало и отрисовывались пустые слоты,
+                                      // даже с учетом того, что команда еще не создана
+
             LoadCatalog();
         }
-
+        //1 вкладка
         private void LoadCatalog()
         {
             if (File.Exists(cacheFilePath))
@@ -267,7 +271,7 @@ namespace Pokemoshki
                 }
             }
         }
-        // Слоты в команде обновляются этим методом
+        // Слоты в команде обновляются этим методом. 2 ВКЛАДКА
         public void UpdateTeamSlots()
         {
             TeamSlotsPanel.Children.Clear();
@@ -309,7 +313,7 @@ namespace Pokemoshki
             team.Remove(pokemonName);
         }
 
-        //cохранение/загрузка в джсон
+        //cохранение/загрузка в джсон. 2 ВКЛАДКА
         private void SaveTeamButton_Click(object sender, RoutedEventArgs e)
         {
             if (team.Count == 0)
@@ -370,7 +374,7 @@ namespace Pokemoshki
                 }
             }
         }
-        //кнопка очистки команды
+        //кнопка очистки команды. 2 ВКЛАДКА
         private void ClearTeamButton_Click(object sender, RoutedEventArgs e)
         {
             if (team.Count == 0)
@@ -387,7 +391,7 @@ namespace Pokemoshki
             }
 
         }
-
+        //анализ кнопка. 2 ВКЛАДКА
         private void AnalyzeButton_Click(object sender, RoutedEventArgs e)
         {
             if (team.Count == 0)
@@ -400,7 +404,7 @@ namespace Pokemoshki
 
             //текст для слабостей
             string weaknessesText = "";
-            var sortedWeaknesses = analysis.Weaknesses.OrderByDescending(x => x.Value).ToList(); //сортировка слабостей по убыванию
+            var sortedWeaknesses = analysis.Weaknesses.OrderByDescending(x => x.Value).ToList(); //сортировка слабостей по убыванию через линк
             if (sortedWeaknesses.Count > 0)
             {
                 foreach (var weakness in sortedWeaknesses)
@@ -462,6 +466,7 @@ namespace Pokemoshki
                 RecommendationsText.Text = "Рекомендаций нет";
             }
         }
+        //Фильтр для 1 ВКЛАДКИ
         private void TypeFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (PokemonCardsPanel == null) return;
@@ -493,17 +498,165 @@ namespace Pokemoshki
             }
         }
 
-        //3 вкладка обработчики
-        private void LoadMyTeamButton_Click(object sender, RoutedEventArgs e)
-        {
-        }
-
+        //3 ВКЛАДКА обработчики
         private void GenerateEnemyTeamButton_Click(object sender, RoutedEventArgs e)
         {
-        }
+            enemyTeam = pokeAPI.GenerateRandomTeam(6); //6 случайных покемонов из кэша именно возвращает
 
+            if (enemyTeam.Count == 0)
+            {
+                MessageBox.Show("В кэше недостаточно покемонов для генерации команды. Подгрузите страницы");
+                return;
+            }
+
+            EnemyTeamBattlePanel.Children.Clear();
+            
+            for (int i = 0; i < 6; i++)
+            {
+                PokemonInTeamControl card = new PokemonInTeamControl();
+                if (i < enemyTeam.Count)
+                    card.SetPokemonCard(enemyTeam[i], true);
+                else
+                    card.SetPokemonCard(null, true);
+                EnemyTeamBattlePanel.Children.Add(card);
+            }
+
+            BattleResultText.Text = "Команда противника сгенерирована.";
+        }
         private void BattleButton_Click(object sender, RoutedEventArgs e)
         {
+            if (team.Count == 0 || enemyTeam.Count == 0)
+            {
+                MessageBox.Show("Соберите свою команду во 2 вкладке и сгенерируйте команду противника");
+                return;
+            }
+
+            //назначаю роли обычным покемонам в командах. Теперь они крутые: танки, быстрые, атакующие
+            List<IBattleParticipant> myTeamWithRoles = TeamAnalyzer.AssignRoles(team.GetPokemons());
+            List<IBattleParticipant> enemyTeamWithRoles = TeamAnalyzer.AssignRoles(enemyTeam);
+
+            //подсчет вероятности победы моей команды
+            double winProbability = TeamAnalyzer.CalculateBattleProbability(myTeamWithRoles, enemyTeamWithRoles);
+
+            string result = $"Вероятность победы вашей команды: {winProbability:F1}%\n";
+
+            if (winProbability > 60)
+            {
+                result += "Ваша команда имеет преимущество.\n";
+            }
+            else if (winProbability < 40)
+            {
+                result += "Команда противника сильнее. Попробуйте изменить состав.\n";
+            }
+            else
+            {
+                result += "Команды примерно равны по силе.\n\n";
+            }
+            //доп. инфа о командах
+            //BST команд
+            int bstA = 0; 
+            int bstB = 0;
+            foreach (var pokemon in myTeamWithRoles)
+            {
+                bstA += pokemon.BST;
+            }
+            foreach (var pokemon in enemyTeamWithRoles)
+            {
+                bstB += pokemon.BST;
+            }
+            result += $"BST вашей команды: {bstA} | BST противника: {bstB}\n\n";
+
+            //распределение ролей в команде
+            int atkA = 0;
+            int tankA = 0;
+            int spdA = 0;
+            
+            int atkB = 0;
+            int tankB = 0; 
+            int spdB = 0;
+            foreach (var pokemon in myTeamWithRoles)
+            {
+                if (pokemon is AttackerPokemon)
+                {
+                    atkA++;
+                }
+                else if (pokemon is TankPokemon)
+                {
+                    tankA++;
+                }
+                else if (pokemon is SpeedyPokemon) 
+                { 
+                    spdA++; 
+                }
+            }
+            foreach (var pokemon in enemyTeamWithRoles)
+            {
+                if (pokemon is AttackerPokemon)
+                {
+                    atkB++;
+                }
+                else if (pokemon is TankPokemon)
+                {
+                    tankB++;
+                }
+                else if (pokemon is SpeedyPokemon)
+                {
+                    spdB++;
+                }
+            }
+            result += $"Роли покемонов в вашей команде: атакующих={atkA}, танков={tankA}, быстрых={spdA}\n";
+            result += $"Роли покемонов противника: атакующих={atkB}, танков={tankB}, быстрых={spdB}\n\n";
+
+            //3 сильнейшие пары из команды(имеется в виду какой покемон из моей команды надубасил с лучшим значением какого-то там покемона)
+            result += "3 пары с максимальным вкладом в победу:\n";
+            
+            var pairScores = new List<(string pair, double score)>();
+            //двойной цикл 6х6 - 36 комбинаций сражения между покемонами
+            foreach (var a in myTeamWithRoles)
+            {
+                foreach (var b in enemyTeamWithRoles)
+                {
+                    double effectiveness = TeamAnalyzer.GetMaxTypeEffectiveness(a, b);
+                    double score = effectiveness * ((double)a.BST / b.BST) * a.GetRoleMultiplier(); //a.BST / b.BST - насколько бст моей команды мощнее бст команды чужой
+                    pairScores.Add(($"{a.Name} vs {b.Name}", score));
+                }
+            }
+            pairScores.Sort((x, y) => y.score.CompareTo(x.score)); //?
+            
+            for (int i = 0; i < Math.Min(3, pairScores.Count); i++)
+            {
+                result += $"{pairScores[i].pair}: вклад {pairScores[i].score:F2}\n";
+            }
+
+            BattleResultText.Text = result;
+        }
+        private void Team_BattleTeamUpdated(object sender, EventArgs e) //обработчик, подписаный на то же событие TeamUpdated,
+                                                                        // с помощью которого обновляется моя команда вкладки 3
+        {
+            var myTeamForBattle = team.GetPokemons();
+
+            MyTeamBattlePanel.Children.Clear();
+            
+            for (int i = 0; i < 6; i++)
+            {
+                PokemonInTeamControl card = new PokemonInTeamControl();
+                if (i < myTeamForBattle.Count)
+                    card.SetPokemonCard(myTeamForBattle[i], true);
+                else
+                    card.SetPokemonCard(null, true); // пустой слот с плюсиком
+                MyTeamBattlePanel.Children.Add(card);
+            }
+        }
+        // инициализация слотов команд вкладки 3: 6 пустых слотов с плюсиками сразу при запуске программы
+        private void InitializeBattlePanels()
+        {
+            Team_BattleTeamUpdated(null, EventArgs.Empty); //ручной вызов обработчика события, чтобы не словить нулл в панели раньше времени
+            for (int i = 0; i < 6; i++)
+            {
+                PokemonInTeamControl slot = new PokemonInTeamControl();
+                slot.SetPokemonCard(null, true);
+                EnemyTeamBattlePanel.Children.Add(slot);
+            }
         }
     }
 }

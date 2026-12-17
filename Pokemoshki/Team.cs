@@ -27,37 +27,12 @@ namespace Pokemoshki
                 return myPokemons.Count;
             }
         }
-        public bool IsFull
-        {
-            get
-            {
-                if (myPokemons.Count >= MaxSize)
-                {
-                    return true;
-                }
-                return false;
-            }
-        }
 
-        //копия списка для UI (наружу не отдается сам список тока копия его)
+        //копия списка для UI (наружу не отдается ссылка на сам список, тока копия его, чтобы не могли изменить его)
         public List<Pokemon> GetPokemons()
         {
-            List<Pokemon> copy = new List<Pokemon>();
-            foreach (Pokemon pokemon in myPokemons)
-            {
-                copy.Add(pokemon);
-            }
-            return copy;
+            return myPokemons.ToList(); // через LINQ возвращаю копию списка
         }
-        public Pokemon GetPokemonAt(int index)
-        {
-            if (index < 0 || index >= myPokemons.Count)
-            {
-                return null;
-            }
-            return myPokemons[index];
-        }
-
         public bool Add(Pokemon pokemon)
         {
             if (pokemon == null)

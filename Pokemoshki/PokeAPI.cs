@@ -99,7 +99,7 @@ namespace Pokemoshki
             SaveCacheToFile();
             return result;
         }
-       //Ниже поиск по загруженным покемонам в закэшированном файле джсон (без запроса апи, сначала поиск будет там) 
+        //Ниже поиск по загруженным покемонам в закэшированном файле джсон (без запроса апи, сначала поиск будет там) 1 ВКЛАДКА
         public List<Pokemon> SearchByNameInCache(string request)
         {
             List<Pokemon> result = new List<Pokemon>();
@@ -114,7 +114,7 @@ namespace Pokemoshki
 
             return result;
         }
-
+        //конвертер
         private Pokemon ConvertDtoToPokemon(PokeDTO dto)
         {
             string type1 = null;
@@ -178,7 +178,7 @@ namespace Pokemoshki
             return cachePokemons;
         }
 
-        //метод для поиска покемонов в кэше по фильтру по типу
+        //метод для поиска покемонов в кэше по фильтру по типу 1 ВКЛАДКА
         public List<Pokemon> FilterByTypeInCache(string typeName)
         {
             List<Pokemon> result = new List<Pokemon>();
@@ -191,6 +191,50 @@ namespace Pokemoshki
                 }
             }
             return result;
+        }
+
+        //метод для генерации случайной команды из 6 покемонов(без повторов) 3 ВКЛАДКА
+        public List<Pokemon> GenerateRandomTeam(int teamSize = 6)
+        {
+            List<Pokemon> result = new List<Pokemon>();
+            Random random = new Random();
+
+            //сначала поулчаю все айди из кэша без повторений
+            List<int> cachedIds = new List<int>();
+            foreach (Pokemon pokemon in cachePokemons)
+            {
+                if (!cachedIds.Contains(pokemon.Id))
+                {
+                    cachedIds.Add(pokemon.Id);
+                }
+            }
+
+            if (cachedIds.Count < teamSize)
+            {
+                return result; // в кэше меньше покемонов, чем нужно для создания команды, верну пустой список
+            }
+
+            //выбираются случайные айди без повторов
+            HashSet<int> selectedIds = new HashSet<int>(); //список без дубликатов
+            while (selectedIds.Count < teamSize) //цикл крутится пока не наберем нужное колво уникальных айди
+            {
+                int randomId = cachedIds[random.Next(cachedIds.Count)];
+                selectedIds.Add(randomId);
+            }
+
+            //нахожу покемонов по айди
+            foreach (int id in selectedIds)
+            {
+                foreach (Pokemon pokemon in cachePokemons)
+                {
+                    if (pokemon.Id == id)
+                    {
+                        result.Add(pokemon);
+                        break;
+                    }
+                }
+            }
+            return result; //список рандомных покемонов
         }
     }
 }

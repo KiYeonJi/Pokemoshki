@@ -78,7 +78,7 @@ namespace Pokemoshki
                 };
         }
 
-        //Для рекомендаций: какие типы добавить(ищет типы, которых ещё нет в команде, но которые устойчивы к её слабостям)
+        //Для рекомендаций: какие типы добавить(ищет типы, которых ещё нет в команде, но которые устойчивы к её слабостям). 2 вкладка
         public static List<string> GetRecommendations(Team team, WeaknessesAnalysis analysis)
         {
             List<string> recommendations = new List<string>();
@@ -123,13 +123,15 @@ namespace Pokemoshki
             return recommendations;
         }
 
-        // Раздел для 3й вкладки. Тут метод распределения ролей покемонов в команде(наследники по макисмальному стату)
-        public static List<IBattleParticipant> AssignRoles(List<Pokemon> myPokemonTeam)
+        // Раздел для 3й вкладки. Тут метод распределения ролей покемонов в команде(наследники по максимальному стату) РАЗОБРАТЬ
+        public static List<IBattleParticipant> AssignRoles(List<Pokemon> pokemonTeam) //полиморфизм: возвращает список интерфейсов.
+                                                                                        //Пофиг какой наследник, главное что они все одному
+                                                                                        //интерфейсу принадлежат и могут лежать в одном списке
         {
             List<IBattleParticipant> battleTeam = new List<IBattleParticipant>();
 
-            foreach (Pokemon pokemon in myPokemonTeam)
-            {//считаю среднее для каждого типа статов покемона
+            foreach (Pokemon pokemon in pokemonTeam)
+            {//считаю среднее для каждого типа статов покемона, чтоб роли распределялись равномерно
                 double attackPower = (pokemon.Attack + pokemon.SpecialAttack) / 2.0;
                 double defensePower = (pokemon.HP + pokemon.Defense + pokemon.SpecialDefense) / 3.0;
                 double speedPower = pokemon.Speed;
@@ -150,8 +152,77 @@ namespace Pokemoshki
                         pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed, pokemon.SpriteUrl));
                 }
             }
-
             return battleTeam;
+        }
+
+        //метод подсчета вероятности победы моей команды(команды А)
+        public static double CalculateBattleProbability(List<IBattleParticipant> teamA, List<IBattleParticipant> teamB)
+        {
+            double totalScoreA = 0.0;
+            double totalScoreB = 0.0;
+
+            //перебор всех пар 6×6=36 комбинаций взаимодействия покемонов двух команд
+            foreach (IBattleParticipant pokemonA in teamA)
+            {
+                foreach (IBattleParticipant pokemonB in teamB)
+                {
+                    //typeEffectiveness - значение эффективности типа покемона( выбирается максимальным множителем урона)
+                    double typeEffectivenessA = GetMaxTypeEffectiveness(pokemonA, pokemonB);
+                    double typeEffectivenessB = GetMaxTypeEffectiveness(pokemonB, pokemonA);
+
+                    //BST
+                    double bstA = pokemonA.BST;
+                    double bstB = pokemonB.BST;
+
+                    //RoleMultiplier
+                    double roleMultiplierA = pokemonA.GetRoleMultiplier();
+                    double roleMultiplierB = pokemonB.GetRoleMultiplier();
+
+                    //счет в обе стороны: когда покемонА атакует покемонаБ, и когда покемонБ атакует покемонаА
+                    double scoreA = typeEffectivenessA * (bstA / bstB) * roleMultiplierA;
+                    double scoreB = typeEffectivenessB * (bstB / bstA) * roleMultiplierB;
+
+                    totalScoreA += scoreA; //прибавляю счет одного покемона к общему счету команды
+                    totalScoreB += scoreB;
+                }
+            }
+
+            //расчет вероятности победы моей команды A в процентах
+            if (totalScoreA + totalScoreB == 0)
+            {
+                return 50.0; //если оба счёта нулевые — ничья
+            }
+
+            return (totalScoreA / (totalScoreA + totalScoreB)) * 100.0;
+        }
+
+        //получение максимального множителя урона между типами одного покемона атакующего второго
+        public static double GetMaxTypeEffectiveness(IBattleParticipant attacker, IBattleParticipant defender)
+        {
+            double maxMultiplier = 1.0; //по умолчанию урон нейтральный
+
+            //типы атакующего и защитника собираю в массивы, если второго типа нет, там будет нулл
+            var attackerTypes = new string[] { attacker.Type1, attacker.Type2 };
+
+            var defenderTypes = new string[] { defender.Type1, defender.Type2 };
+
+            //перебор всех комбинаций (тип1 атакующего против тип1 защитника, тип1 против тип2 и т.д.)
+            foreach (string attackerType in attackerTypes)
+            {
+                if (attackerType == null) continue; //пропуск если нулл
+
+                foreach (string defenderType in defenderTypes)
+                {
+                    if (defenderType == null) continue;
+
+                    double multiplier = MultiplierChart.GetMultiplier(attackerType, defenderType);
+                    if (multiplier > maxMultiplier)
+                    {
+                        maxMultiplier = multiplier;
+                    }
+                }
+            }
+            return maxMultiplier;
         }
     }
 }

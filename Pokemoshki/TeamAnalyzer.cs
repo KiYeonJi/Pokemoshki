@@ -122,5 +122,36 @@ namespace Pokemoshki
 
             return recommendations;
         }
+
+        // Раздел для 3й вкладки. Тут метод распределения ролей покемонов в команде(наследники по макисмальному стату)
+        public static List<IBattleParticipant> AssignRoles(List<Pokemon> myPokemonTeam)
+        {
+            List<IBattleParticipant> battleTeam = new List<IBattleParticipant>();
+
+            foreach (Pokemon pokemon in myPokemonTeam)
+            {//считаю среднее для каждого типа статов покемона
+                double attackPower = (pokemon.Attack + pokemon.SpecialAttack) / 2.0;
+                double defensePower = (pokemon.HP + pokemon.Defense + pokemon.SpecialDefense) / 3.0;
+                double speedPower = pokemon.Speed;
+
+                if (attackPower >= defensePower && attackPower >= speedPower) //атакующий будет в приоритете если статы равные
+                {
+                    battleTeam.Add(new AttackerPokemon(pokemon.Id, pokemon.Name, pokemon.Type1, pokemon.Type2, pokemon.HP,
+                        pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed, pokemon.SpriteUrl));
+                }
+                else if (defensePower > attackPower && defensePower > speedPower)
+                {
+                    battleTeam.Add(new TankPokemon(pokemon.Id, pokemon.Name, pokemon.Type1, pokemon.Type2, pokemon.HP,
+                        pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed, pokemon.SpriteUrl));
+                }
+                else
+                {
+                    battleTeam.Add(new SpeedyPokemon(pokemon.Id, pokemon.Name, pokemon.Type1, pokemon.Type2,pokemon.HP, 
+                        pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed, pokemon.SpriteUrl));
+                }
+            }
+
+            return battleTeam;
+        }
     }
 }

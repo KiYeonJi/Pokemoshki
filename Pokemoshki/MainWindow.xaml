@@ -114,8 +114,8 @@
                         </StackPanel>
 
                         <Button x:Name="AnalyzeButton" Content="Анализировать слабости"
-                    Height="35" FontSize="14" Padding="15,5"
-                    Click="AnalyzeButton_Click"/>
+                                Height="35" FontSize="14" Padding="15,5"
+                                Click="AnalyzeButton_Click"/>
 
                         <!--анализ-->
                         <Grid Margin="0,10,0,0">
@@ -126,7 +126,7 @@
                             </Grid.ColumnDefinitions>
                         <!--слабости-->
                             <Border Grid.Column="0" BorderBrush="#FF6B6B" BorderThickness="2"
-                        CornerRadius="8" Padding="10" Margin="0,0,5,0" Background="#FFF5F5">
+                                    CornerRadius="8" Padding="10" Margin="0,0,5,0" Background="#FFF5F5">
                                 <StackPanel>
                                     <TextBlock Text="Команда уязвима к:" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
                                     <TextBlock x:Name="WeaknessesText" FontSize="12" TextWrapping="Wrap"/>
@@ -134,7 +134,7 @@
                             </Border>
                         <!--нейтральное-->
                             <Border Grid.Column="1" BorderBrush="#FFB84D" BorderThickness="2"
-                        CornerRadius="8" Padding="10" Margin="5,0,5,0" Background="#FFFBF0">
+                                    CornerRadius="8" Padding="10" Margin="5,0,5,0" Background="#FFFBF0">
                                 <StackPanel>
                                     <TextBlock Text="Команда нейтральна к:" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
                                     <TextBlock x:Name="NeutralText" FontSize="12" TextWrapping="Wrap"/>
@@ -142,7 +142,7 @@
                             </Border>
                         <!--устойчивости-->
                             <Border Grid.Column="2" BorderBrush="#4CAF50" BorderThickness="2"
-                        CornerRadius="8" Padding="10" Margin="5,0,0,0" Background="#F5FFF5">
+                                    CornerRadius="8" Padding="10" Margin="5,0,0,0" Background="#F5FFF5">
                                 <StackPanel>
                                     <TextBlock Text="Команда устойчива к:" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
                                     <TextBlock x:Name="ResistancesText" FontSize="12" TextWrapping="Wrap"/>
@@ -152,7 +152,7 @@
 
                         <!--рекомендации-->
                         <Border x:Name="RecommendationsBorder" BorderBrush="#4A90E2" BorderThickness="2"
-                    CornerRadius="8" Padding="10" Margin="0,15,0,0" Background="#F0F7FF">
+                                CornerRadius="8" Padding="10" Margin="0,15,0,0" Background="#F0F7FF">
                             <StackPanel>
                                 <TextBlock Text="Рекомендации:" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
                                 <TextBlock x:Name="RecommendationsText" FontSize="12" TextWrapping="Wrap"/>
@@ -162,8 +162,102 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!--тут пока нету-->
-            <TabItem Header="Сравнение команд"/>
+            <!--3 вкладка: сравнение команд-->
+            <TabItem Header="Сравнение команд">
+                <Grid Margin="15">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" 
+                               Text="Сравнение команд" 
+                               FontSize="24" 
+                               FontWeight="Bold" 
+                               Margin="0,0,0,15"/>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,15">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!--моя команда-->
+                        <Border Grid.Column="0" 
+                                BorderBrush="#FFABABAB" 
+                                BorderThickness="2" 
+                                CornerRadius="8" 
+                                Padding="10"
+                                Margin="0,0,5,0">
+                            <StackPanel>
+                                <TextBlock Text="Моя команда:" 
+                                           FontWeight="Bold" 
+                                           FontSize="16" 
+                                           Margin="0,0,0,10"/>
+                                <WrapPanel x:Name="MyTeamBattlePanel"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!--противник-->
+                        <Border Grid.Column="1" 
+                                BorderBrush="#FFABABAB" 
+                                BorderThickness="2" 
+                                CornerRadius="8" 
+                                Padding="10"
+                                Margin="5,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Команда противника:" 
+                                           FontWeight="Bold" 
+                                           FontSize="16" 
+                                           Margin="0,0,0,10"/>
+                                <WrapPanel x:Name="EnemyTeamBattlePanel"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <!--кнопи-->
+                    <StackPanel Grid.Row="2" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,0,0,15">
+                        <Button Content="Загрузить мою команду"
+                                Height="35"
+                                FontSize="14"
+                                Padding="15,5"
+                                Margin="0,0,10,0"
+                                Click="LoadMyTeamButton_Click"/>
+
+                        <Button Content="Бой!"
+                                Height="35"
+                                FontSize="14"
+                                Padding="15,5"
+                                Click="BattleButton_Click"/>
+
+
+                        <Button Content="Сгенерировать команду противника"
+                                Height="35"
+                                FontSize="14"
+                                Padding="15,5"
+                                Margin="10,0,0,0"
+                                Click="GenerateEnemyTeamButton_Click"/>
+                    </StackPanel>
+
+                    <!--резы-->
+                    <Border Grid.Row="3"
+                            BorderBrush="#FFABABAB" 
+                            BorderThickness="2" 
+                            CornerRadius="8" 
+                            Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="Результат боя:"
+                                       FontWeight="Bold" 
+                                       FontSize="16" 
+                                       Margin="0,0,0,10"/>
+                            <TextBlock x:Name="BattleResultText" 
+                                       FontSize="14" 
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
 
         </TabControl>
     </Grid>

@@ -492,5 +492,18 @@ namespace Pokemoshki
                 ShowMessage("Покемонов типа " + typeName + " в кэше нет. Подгрузите страницы");
             }
         }
+
+        //3 вкладка обработчики
+        private void LoadMyTeamButton_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void GenerateEnemyTeamButton_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void BattleButton_Click(object sender, RoutedEventArgs e)
+        {
+        }
     }
 }

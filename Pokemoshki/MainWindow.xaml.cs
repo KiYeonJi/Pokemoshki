@@ -210,9 +210,15 @@ namespace Pokemoshki
             // если строка пустая, то он снова всех показывает
             if (string.IsNullOrEmpty(request))
             {
+                PrevButton.Visibility = Visibility.Visible;
+                NextButton.Visibility = Visibility.Visible;
                 DisplayCurrentPage();
                 return;
             }
+
+            // режим поиска: пагинация не работает
+            PrevButton.Visibility = Visibility.Collapsed;
+            NextButton.Visibility = Visibility.Collapsed;
 
             PokemonCardsPanel.Children.Clear();
             List<Pokemon> result = pokeAPI.SearchByNameInCache(request);
@@ -226,11 +232,13 @@ namespace Pokemoshki
                     card.AddButtonClicked += Card_AddButtonClicked;
                     PokemonCardsPanel.Children.Add(card);
                 }
+                PageNum.Text = "Найдено: " + result.Count;
             }
             else
             {//если в кэше нету, то пусто. Можно нажать энтер, чтобы поискать по апи
                 PokemonCardsPanel.Children.Clear();
                 ShowMessage("Нажмите Enter, чтобы произвести поиск по API...");
+                PageNum.Text = "Найдено: 0";
             }
         }
         //2 метод ищет по апи при нажатии энтер. снова асинк потому что по апи ищем без зависаний
@@ -244,6 +252,10 @@ namespace Pokemoshki
                 {
                     return;
                 }
+                
+                //прячу пагинацию на время поиска
+                PrevButton.Visibility = Visibility.Collapsed;
+                NextButton.Visibility = Visibility.Collapsed;
 
                 //есть ли в кэше?
                 List<Pokemon> cached = pokeAPI.SearchByNameInCache(request);
@@ -276,17 +288,20 @@ namespace Pokemoshki
                         card.SetPokemonCard(pokemon);
                         card.AddButtonClicked += Card_AddButtonClicked;
                         PokemonCardsPanel.Children.Add(card);
+                        PageNum.Text = "Найдено: 1";
                     }
                     else
                     {
                         PokemonCardsPanel.Children.Clear();
                         ShowMessage("Покемон не найден");
+                        PageNum.Text = "Найдено: 0";
                     }
                 }
                 catch (Exception ex)
                 {
                     PokemonCardsPanel.Children.Clear();
                     ShowMessage("Ошибка: " + ex.Message);
+                    PageNum.Text = "Найдено: 0";
                 }
                 finally
                 {

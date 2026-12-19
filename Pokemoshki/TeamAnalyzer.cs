@@ -7,7 +7,7 @@ using System;
 
 namespace Pokemoshki
 {
-    public static class TeamAnalyzer
+    public static class TeamAnalyzer //не нужно новый экземпляр создавать, пользуемся прям так всеми методами(у него нет полей, а все методы тупо функции)
     {
         public class WeaknessesAnalysis
         {
@@ -123,7 +123,8 @@ namespace Pokemoshki
             return recommendations;
         }
 
-        // Раздел для 3й вкладки. Тут метод распределения ролей покемонов в команде(наследники по максимальному стату) РАЗОБРАТЬ
+        // Раздел для 3й вкладки. Тут метод распределения ролей покемонов в команде(наследники по максимальному стату)
+        // статический потому что можно вызвать без создания эксземпляра и он принадлежит всему классу, а не объекту
         public static List<IBattleParticipant> AssignRoles(List<Pokemon> pokemonTeam) //полиморфизм: возвращает список интерфейсов.
                                                                                         //Пофиг какой наследник, главное что они все одному
                                                                                         //интерфейсу принадлежат и могут лежать в одном списке
@@ -201,7 +202,8 @@ namespace Pokemoshki
         {
             double maxMultiplier = 1.0; //по умолчанию урон нейтральный
 
-            //типы атакующего и защитника собираю в массивы, если второго типа нет, там будет нулл
+            //типы атакующего и защитника собираю в массивы, если второго типа нет, там будет нулл. Массив: attackertypes[0]=="fire" напр.
+            //Так проще перебор делать далее
             var attackerTypes = new string[] { attacker.Type1, attacker.Type2 };
 
             var defenderTypes = new string[] { defender.Type1, defender.Type2 };

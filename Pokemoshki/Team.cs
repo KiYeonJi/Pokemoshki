@@ -48,7 +48,7 @@ namespace Pokemoshki
             OnTeamUpdated();
             return true;
         }
-        public bool Remove(string name)
+        public bool Remove(string name) //удаление по имени из тэга кнопки
         {
             for (int i = 0; i < myPokemons.Count; i++)
             {

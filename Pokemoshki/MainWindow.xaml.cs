@@ -14,7 +14,6 @@ namespace Pokemoshki
     public partial class MainWindow : Window
     {
         private PokeAPI pokeAPI;
-        private string cacheFilePath = "pokemon_cache.json";
 
         private Team team = new Team();
         private List<Pokemon> enemyTeam = new List<Pokemon>();
@@ -23,14 +22,16 @@ namespace Pokemoshki
 
         private int currentPage = 1; // счетчик страничек
         private int pokemonOnPage = 21; //кол-во покемонов на странице
-
+        private bool isLoading = false; // переменная которая контролирует загружается щас страница по апи или нет,
+                                        // чтобы миллиард параллельных запросов не создать
+        
+        
         public MainWindow()
         {
             InitializeComponent();
             
             pokeAPI = new PokeAPI();
-            PageNum.Text = "1";
-
+            
             team.TeamUpdated += Team_TeamUpdated; //для вкладки 2 (слоты с кнопками)
             team.TeamUpdated += Team_BattleTeamUpdated; //для вкладки 3(при смене команды во вкладке 2, 3 тоже будет меняться)(слоты без кнопок)
             UpdateTeamSlots();
@@ -39,11 +40,13 @@ namespace Pokemoshki
                                       // даже с учетом того, что команда еще не создана
 
             LoadCatalog();
+            int maxPage = pokeAPI.GetCachedPokemons().Count / 20;
+            PageNum.Text = currentPage.ToString() + "/" + maxPage;
         }
         //1 вкладка
         private void LoadCatalog()
         {
-            if (File.Exists(cacheFilePath))
+            if (pokeAPI.CacheFileExists())
             {
                 try
                 {
@@ -90,23 +93,33 @@ namespace Pokemoshki
         // метод показывает только текущую страницу из кэша (от стартового индекса до конечного)
         private void DisplayCurrentPage()
         {
+            PrevButton.Visibility = Visibility.Visible;
+            NextButton.Visibility = Visibility.Visible;
+            
             PokemonCardsPanel.Children.Clear();
 
             List<Pokemon> cachedPokemons = pokeAPI.GetCachedPokemons();
 
             if (cachedPokemons == null || cachedPokemons.Count == 0)
             {
+                PageNum.Text = "0/1";
+                PrevButton.IsEnabled = false;
+                NextButton.IsEnabled = !isLoading;
                 return;
             }
+            
+            //счетчик страниц
+            int count = cachedPokemons.Count;
+            int maxPage = (count + pokemonOnPage - 1) / pokemonOnPage; //округление вверх (a + b - 1) / b
+            if (maxPage < 1) maxPage = 1;
+
+            if (currentPage > maxPage) currentPage = maxPage;
+            if (currentPage < 1) currentPage = 1;
 
             int startIndex = (currentPage - 1) * pokemonOnPage;
-
-            if (startIndex >= cachedPokemons.Count)
-            {
-                return;
-            }
-
-            int pokemonToShowCount = Math.Min(pokemonOnPage, cachedPokemons.Count - startIndex);
+            
+            //подгруз покемонов на страницу
+            int pokemonToShowCount = Math.Min(pokemonOnPage, count - startIndex); //зaщита от выxодa за гpaницу спискa на последнeй непoлной стpaнице
             List<Pokemon> pagePokemons = cachedPokemons.GetRange(startIndex, pokemonToShowCount);
 
             foreach (Pokemon pokemon in pagePokemons)
@@ -116,9 +129,11 @@ namespace Pokemoshki
                 card.AddButtonClicked += Card_AddButtonClicked;
                 PokemonCardsPanel.Children.Add(card);
             }
-
+            
+            PageNum.Text = currentPage.ToString() + "/" + maxPage.ToString(); //сттчик страниц
+            
             PrevButton.IsEnabled = currentPage > 1;
-            NextButton.IsEnabled = cachedPokemons.Count >= currentPage * pokemonOnPage;
+            NextButton.IsEnabled = !isLoading;
         }
         //метод для отображения текста в месте где юзерконртолы
         private void ShowMessage(string message)
@@ -136,16 +151,18 @@ namespace Pokemoshki
 
         private void PrevButton_Click(object sender, RoutedEventArgs e)
         {
+            if (isLoading) return; //во время загрузки нельзя нажать кнопку
             if (currentPage > 1)
             {
                 currentPage--;
-                PageNum.Text = currentPage.ToString();
                 DisplayCurrentPage();
             }
         }
 
         private async void NextButton_Click(object sender, RoutedEventArgs e)
         {
+            if (isLoading) return; //во время загрузки нельзя нажать кнопку
+
             List<Pokemon> cachedPokemons = pokeAPI.GetCachedPokemons();
 
             // eсли след cтраница по колву покемонов уже есть в кэше, то просто показываю ее
@@ -153,11 +170,12 @@ namespace Pokemoshki
             {
                 currentPage++;
                 DisplayCurrentPage();
-                PageNum.Text = currentPage.ToString();
                 return;
             }
 
+            isLoading = true;
             NextButton.IsEnabled = false;
+            PrevButton.IsEnabled = false; //возможно уберу просто
             NextButton.Content = "Загрузка...";
 
             try
@@ -168,15 +186,20 @@ namespace Pokemoshki
                 await pokeAPI.LoadPokemonsRangeAsync(nextId, endId);
 
                 currentPage++;
-                PageNum.Text = currentPage.ToString();
+                int maxPage = pokeAPI.GetCachedPokemons().Count / 20;
+                PageNum.Text = currentPage.ToString() + "/" + maxPage;
                 DisplayCurrentPage();
-
-                NextButton.Content = "Вперед";
             }
             catch (Exception ex)
             {
                 ShowMessage("Ошибка загрузки: " + ex.Message);
                 NextButton.Content = "Вперед";
+            }
+            finally //выполняется всегда
+            {
+                isLoading= false; //сброс загрузки
+                NextButton.Content = "Вперед";
+                DisplayCurrentPage(); //обновление страницы
             }
         }
         //СТРОКА ПОИСКА ТУТ: 1 метод по кэшу ищет при кажд изменении текста
@@ -300,7 +323,7 @@ namespace Pokemoshki
         {
             UpdateTeamSlots();
         }
-        private void Card_AddButtonClicked(object sender, Pokemon pokemon)
+        private void Card_AddButtonClicked(object sender, Pokemon pokemon) //обработчик события нажатия кнопки добавления
         {
             bool result = team.Add(pokemon);
             if (!result)
@@ -308,7 +331,7 @@ namespace Pokemoshki
                 MessageBox.Show("Не удалось добавить(макс. 6 покемонов)");
             }
         }
-        private void Slot_RemoveButtonClicked(object sender, string pokemonName)
+        private void Slot_RemoveButtonClicked(object sender, string pokemonName) // обработчик события нажатия кнопки удаления 
         {
             team.Remove(pokemonName);
         }
@@ -477,6 +500,8 @@ namespace Pokemoshki
 
             if (typeName == "Все типы")
             {
+                PrevButton.Visibility = Visibility.Visible;
+                NextButton.Visibility = Visibility.Visible;
                 DisplayCurrentPage();
                 return;
             }
@@ -491,6 +516,11 @@ namespace Pokemoshki
                 card.AddButtonClicked += Card_AddButtonClicked;
                 PokemonCardsPanel.Children.Add(card);
             }
+            
+            //скрываю пагинацию при фильтре
+            PrevButton.Visibility = Visibility.Collapsed;
+            NextButton.Visibility = Visibility.Collapsed;
+            PageNum.Text = $"Найдено: {filtered.Count}";
 
             if (filtered.Count == 0)
             {
@@ -608,6 +638,7 @@ namespace Pokemoshki
             result += $"Роли покемонов противника: атакующих={atkB}, танков={tankB}, быстрых={spdB}\n\n";
 
             //3 сильнейшие пары из команды(имеется в виду какой покемон из моей команды надубасил с лучшим значением какого-то там покемона)
+            //Например пара: Чаризард против Бульбазавра. Вклад имеется в виду насколько чаризард сильнее чем бубазавр
             result += "3 пары с максимальным вкладом в победу:\n";
             
             var pairScores = new List<(string pair, double score)>();
@@ -621,8 +652,8 @@ namespace Pokemoshki
                     pairScores.Add(($"{a.Name} vs {b.Name}", score));
                 }
             }
-            pairScores.Sort((x, y) => y.score.CompareTo(x.score)); //?
-            
+            pairScores = pairScores.OrderByDescending(p => p.score).ToList(); //сортировка по убыванию 
+
             for (int i = 0; i < Math.Min(3, pairScores.Count); i++)
             {
                 result += $"{pairScores[i].pair}: вклад {pairScores[i].score:F2}\n";

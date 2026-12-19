@@ -7,7 +7,8 @@ using System.Threading.Tasks;
 
 namespace Pokemoshki
 {
-    public class PokeDTO
+    public class PokeDTO //класс, который точно повторяет структуру джсон. Все свойства имеют такие же названия как в джсон
+                         //Нужен, чтобы JsonSerializer мог автоматически превратить текст джсон в объект C#.
     {
         public int id {  get; set; }
         public string name { get; set; }

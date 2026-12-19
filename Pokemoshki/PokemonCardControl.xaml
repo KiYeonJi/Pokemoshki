@@ -8,10 +8,9 @@
              Width="180" Height="260" Margin="5"
              HorizontalAlignment="Center">
 
-    <Border BorderBrush="#FFCCCCCC" BorderThickness="1" CornerRadius="8" 
-            Padding="5" Background="#F9F9F9">
+    <Border CornerRadius="8" Padding="5" Background="#FFFFE164">
 
-        <Border Background="#FFEEEEEE" CornerRadius="5">
+        <Border x:Name="InnerBorder" Background="White" BorderBrush="White" BorderThickness="1" CornerRadius="5">
             <StackPanel Margin="3">
                 
                 <Grid>
@@ -23,7 +22,7 @@
                     <TextBlock x:Name="HPText" FontWeight="Bold" d:Text="hp" HorizontalAlignment="Right" Margin="0,5,0,0" FontSize="16"/>
                 </Grid>
                 <!--картинка-->
-                <Border Background="White" BorderBrush="#FFCCCCCC" BorderThickness="3" CornerRadius="8" 
+                <Border x:Name="ImageBorder" Background="White" BorderBrush="#FFCCCCCC" BorderThickness="3" CornerRadius="8" 
             Margin="5">
                     <Image x:Name="PokemonImage"
                        Width="120" Height="120"
@@ -34,7 +33,7 @@
                        FontSize="12" 
                        HorizontalAlignment="Center"/>
 
-                <Border Height="1" Background="#FFABABAB" Margin="0,5,0,0" />
+                <Border x:Name="BorderLine" Height="1" Background="#FFABABAB" Margin="0,5,0,0" />
 
                 <Grid>
                     <Grid.ColumnDefinitions>

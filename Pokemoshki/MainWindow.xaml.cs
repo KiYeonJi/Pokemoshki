@@ -40,8 +40,6 @@ namespace Pokemoshki
                                       // даже с учетом того, что команда еще не создана
 
             LoadCatalog();
-            int maxPage = pokeAPI.GetCachedPokemons().Count / 20;
-            PageNum.Text = currentPage.ToString() + "/" + maxPage;
         }
         //1 вкладка
         private void LoadCatalog()
@@ -143,7 +141,6 @@ namespace Pokemoshki
             TextBlock textBlock = new TextBlock();
             textBlock.Text = message;
             textBlock.FontSize = 16;
-            textBlock.Foreground = new SolidColorBrush(Colors.Gray);
             textBlock.Margin = new Thickness(10);
 
             PokemonCardsPanel.Children.Add(textBlock);
@@ -175,8 +172,10 @@ namespace Pokemoshki
 
             isLoading = true;
             NextButton.IsEnabled = false;
-            PrevButton.IsEnabled = false; //возможно уберу просто
+            PrevButton.IsEnabled = false;
             NextButton.Content = "Загрузка...";
+            TypeFilterComboBox.IsEnabled = false; //блокирую фильтр
+            SearchTextBox.IsEnabled = false; //блокирую поиск
 
             try
             {
@@ -186,8 +185,6 @@ namespace Pokemoshki
                 await pokeAPI.LoadPokemonsRangeAsync(nextId, endId);
 
                 currentPage++;
-                int maxPage = pokeAPI.GetCachedPokemons().Count / 20;
-                PageNum.Text = currentPage.ToString() + "/" + maxPage;
                 DisplayCurrentPage();
             }
             catch (Exception ex)
@@ -199,6 +196,8 @@ namespace Pokemoshki
             {
                 isLoading= false; //сброс загрузки
                 NextButton.Content = "Вперед";
+                TypeFilterComboBox.IsEnabled = true;
+                SearchTextBox.IsEnabled = true;
                 DisplayCurrentPage(); //обновление страницы
             }
         }
@@ -212,11 +211,17 @@ namespace Pokemoshki
             {
                 PrevButton.Visibility = Visibility.Visible;
                 NextButton.Visibility = Visibility.Visible;
-                DisplayCurrentPage();
+                TypeFilterComboBox.IsEnabled = true;
+                TypeFilterComboBox.Opacity = 1;
+                // читаю актуальный фильтр из комбобокса
+                string currentType = (TypeFilterComboBox.SelectedItem as ComboBoxItem)?.Content as string ?? "Все типы";
+                ApplyTypeFilter(currentType); //применяю то что выбрано в фильтре
                 return;
             }
 
-            // режим поиска: пагинация не работает
+            //в режиме поиска пагинация не работает
+            TypeFilterComboBox.IsEnabled = false;
+            TypeFilterComboBox.Opacity = 0.5;
             PrevButton.Visibility = Visibility.Collapsed;
             NextButton.Visibility = Visibility.Collapsed;
 
@@ -274,6 +279,9 @@ namespace Pokemoshki
 
                 //нету, просим через апи
                 SearchTextBox.IsEnabled = false;
+                TypeFilterComboBox.IsEnabled = false;
+                SearchTextBox.Opacity = 0.5;
+                TypeFilterComboBox.Opacity = 0.5;
                 PokemonCardsPanel.Children.Clear();
                 ShowMessage("Загрузка из API...");
 
@@ -306,6 +314,9 @@ namespace Pokemoshki
                 finally
                 {
                     SearchTextBox.IsEnabled = true;
+                    TypeFilterComboBox.IsEnabled = true;
+                    SearchTextBox.Opacity = 1;
+                    TypeFilterComboBox.Opacity = 1;
                 }
             }
         }
@@ -513,6 +524,11 @@ namespace Pokemoshki
             ComboBoxItem selectedItem = (ComboBoxItem)TypeFilterComboBox.SelectedItem;
             string typeName = (string)selectedItem.Content;
 
+            ApplyTypeFilter(typeName);
+        }
+        //метод для применения фильтра (вызывается из SelectionChanged и из очистки поиска (в SearchTextBox_TextChanged в isnullorempty))
+        private void ApplyTypeFilter(string typeName)
+        {
             if (typeName == "Все типы")
             {
                 PrevButton.Visibility = Visibility.Visible;
@@ -520,6 +536,10 @@ namespace Pokemoshki
                 DisplayCurrentPage();
                 return;
             }
+
+            // режим фильтра: пагинация не работает
+            PrevButton.Visibility = Visibility.Collapsed;
+            NextButton.Visibility = Visibility.Collapsed;
 
             PokemonCardsPanel.Children.Clear();
             List<Pokemon> filtered = pokeAPI.FilterByTypeInCache(typeName);
@@ -531,11 +551,8 @@ namespace Pokemoshki
                 card.AddButtonClicked += Card_AddButtonClicked;
                 PokemonCardsPanel.Children.Add(card);
             }
-            
-            //скрываю пагинацию при фильтре
-            PrevButton.Visibility = Visibility.Collapsed;
-            NextButton.Visibility = Visibility.Collapsed;
-            PageNum.Text = $"Найдено: {filtered.Count}";
+
+            PageNum.Text = "Найдено: " + filtered.Count;
 
             if (filtered.Count == 0)
             {

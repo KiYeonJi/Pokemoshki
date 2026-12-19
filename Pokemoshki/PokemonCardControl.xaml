@@ -8,13 +8,20 @@
              Width="180" Height="260" Margin="5"
              HorizontalAlignment="Center">
 
-    <Border CornerRadius="8" Padding="5" Background="#FFFFE164">
+    <Border CornerRadius="8" Padding="5">
+        <Border.Background>
+            <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                <GradientStop Color="#FFFFE164"/>
+                <GradientStop Color="#FFAC8400" Offset="1"/>
+                <GradientStop Color="#FFFFF2B9" Offset="0.497"/>
+            </LinearGradientBrush>
+        </Border.Background>
 
         <Border x:Name="InnerBorder" Background="White" BorderBrush="White" BorderThickness="1" CornerRadius="5">
             <StackPanel Margin="3">
-                
+
                 <Grid>
-                <TextBlock x:Name="NameText" d:Text="biblob"
+                    <TextBlock x:Name="NameText" d:Text="biblob"
                            FontSize="16" FontWeight="Bold"
                            HorizontalAlignment="Left"
                            Margin="0,5,0,0"/>
@@ -40,18 +47,16 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    
+
                     <StackPanel Grid.Column="0" Margin="0,5,0,0" Orientation="Vertical">
                         <TextBlock x:Name="AttackText" d:Text="attack:0" FontSize="11"/>
                         <TextBlock x:Name="DefenseText" d:Text="defense:0" FontSize="11"/>
                         <TextBlock x:Name="SpeedText" d:Text="speed:0" FontSize="11"/>
                     </StackPanel>
-                
-                <Button Grid.Column="1" x:Name="AddButton" 
+
+                    <Button Grid.Column="1" x:Name="AddButton" 
                         Content="+ в команду" 
-                        VerticalAlignment="Bottom"
-                        FontSize="12"
-                        Height="24"
+                        Style="{StaticResource CardButton}"
                         Click="AddButton_Click"/>
                 </Grid>
             </StackPanel>

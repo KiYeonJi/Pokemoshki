@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
@@ -33,14 +34,33 @@ namespace Pokemoshki
             DefenseText.Text = "DEF: " + pokemon.Defense;
             SpeedText.Text = "SPD: " + pokemon.Speed;
 
-            if (!string.IsNullOrEmpty(pokemon.SpriteUrl))
+            //загрузка картинки
+            if (pokemon.SpriteData != null && pokemon.SpriteData.Length > 0) //проверяю есть ли у покемона сохраненные байты картинки
+            {
+                try
+                {
+                    BitmapImage bitmap = new BitmapImage();
+                    bitmap.BeginInit(); //начало инициализации
+                    bitmap.StreamSource = new MemoryStream(pokemon.SpriteData); //Uri читал из интернета, MemoryStream — поток в памяти из массива байт
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad; //грузит, копирует данные в память сразу после иниц,
+                                                                   //закрывает источник после загрузки
+                    bitmap.EndInit(); //конец инициализации картинки, создает ее
+                    PokemonImage.Source = bitmap;
+                }
+                catch (Exception)
+                {
+                    //картинка если не загрузилась то просто пустота будет
+                    PokemonImage.Source = null;
+                }
+            }
+            else if (!string.IsNullOrEmpty(pokemon.SpriteUrl)) // если байтов нет(картинок из кэша) — гружу по URL как раньше
             {
                 try
                 {
                     BitmapImage bitmap = new BitmapImage();
                     bitmap.BeginInit();
-                    bitmap.UriSource = new Uri(pokemon.SpriteUrl, UriKind.Absolute);
-                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.UriSource = new Uri(pokemon.SpriteUrl, UriKind.Absolute); //читаем из инета по url
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad; //грузит данные сразу после иниц, закрывает источник после загрузки
                     bitmap.EndInit();
                     PokemonImage.Source = bitmap;
                 }

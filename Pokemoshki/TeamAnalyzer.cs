@@ -140,17 +140,20 @@ namespace Pokemoshki
                 if (attackPower >= defensePower && attackPower >= speedPower) //атакующий будет в приоритете если статы равные
                 {
                     battleTeam.Add(new AttackerPokemon(pokemon.Id, pokemon.Name, pokemon.Type1, pokemon.Type2, pokemon.HP,
-                        pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed, pokemon.SpriteUrl));
+                        pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed,
+                        pokemon.SpriteUrl, pokemon.SpriteData));
                 }
                 else if (defensePower > attackPower && defensePower > speedPower)
                 {
                     battleTeam.Add(new TankPokemon(pokemon.Id, pokemon.Name, pokemon.Type1, pokemon.Type2, pokemon.HP,
-                        pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed, pokemon.SpriteUrl));
+                        pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed,
+                        pokemon.SpriteUrl, pokemon.SpriteData));
                 }
                 else
                 {
                     battleTeam.Add(new SpeedyPokemon(pokemon.Id, pokemon.Name, pokemon.Type1, pokemon.Type2,pokemon.HP, 
-                        pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed, pokemon.SpriteUrl));
+                        pokemon.Attack, pokemon.Defense, pokemon.SpecialAttack, pokemon.SpecialDefense, pokemon.Speed, 
+                        pokemon.SpriteUrl, pokemon.SpriteData));
                 }
             }
             return battleTeam;

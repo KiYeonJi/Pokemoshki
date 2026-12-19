@@ -20,6 +20,9 @@ namespace Pokemoshki
         public int SpecialDefense { get; private set; }
         public int Speed { get; private set; }
         public string SpriteUrl { get; private set; }
+        public byte[] SpriteData { get; private set; } //для оптимизации загрузки картинок добавляю свойство - массив байтов,
+                                                       //которое будет картинку покемона хранить (кэшируем типа, чтобы оттуда подгружала программа,
+                                                       //а не каждый раз по урл)
 
         public virtual double GetRoleMultiplier()
         {
@@ -35,7 +38,7 @@ namespace Pokemoshki
         }
 
         public Pokemon(int id, string name, string type1, string type2, int hp, int attack, 
-            int defense, int specialAttack, int specialDefense, int speed, string spriteUrl)
+            int defense, int specialAttack, int specialDefense, int speed, string spriteUrl, byte[] spriteData = null)
         {
             Id = id;
             Name = name;
@@ -48,6 +51,7 @@ namespace Pokemoshki
             SpecialDefense = specialDefense;
             Speed = speed;
             SpriteUrl = spriteUrl;
+            SpriteData = spriteData;
         }
     }
 }

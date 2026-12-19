@@ -9,8 +9,8 @@ namespace Pokemoshki
     public class SpeedyPokemon : Pokemon, IBattleParticipant
     {
         public SpeedyPokemon(int id, string name, string type1, string type2, int hp, int attack,
-        int defense, int specialAttack, int specialDefense, int speed, string spriteUrl) : base(id, name, type1, type2, hp, attack, defense,
-            specialAttack, specialDefense, speed, spriteUrl)
+        int defense, int specialAttack, int specialDefense, int speed, string spriteUrl, byte[] spriteData = null) : base(id, name, type1, type2, hp, attack, defense,
+            specialAttack, specialDefense, speed, spriteUrl, spriteData)
         {
         }
         public override double GetRoleMultiplier()

@@ -24,6 +24,20 @@ namespace Pokemoshki
         {
             return File.Exists(cacheFilePath);
         }
+        private async Task<byte[]> DownloadSpriteAsync(PokeDTO dto) // метод для оптимизации подгрузки картинок. Task потому что асинхронный
+        {
+            if (dto.sprites == null || string.IsNullOrEmpty(dto.sprites.front_default)) return null;
+            try
+            {
+                return await _client.GetByteArrayAsync(dto.sprites.front_default); //GetByteArrayAsync принимает полный url(базовый апи+url),
+                                                                                   //он отправляет хттп гет запрос по ссылке, получает ответ в byte[]
+                                                                                   //dto.sprites.front_default — это URL картинки
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         public async Task<Pokemon> LoadPokemonByIdAsync(int id) //загрузка 1го покемона по айди
         {
@@ -36,9 +50,11 @@ namespace Pokemoshki
             string json = await response.Content.ReadAsStringAsync(); //читаю ответ как строку
             PokeDTO dto = JsonSerializer.Deserialize<PokeDTO>(json); //сериализую в дто класс
 
-            return ConvertDtoToPokemon(dto); //конвертирую дто в покемона
+            byte[] spriteData = await DownloadSpriteAsync(dto); //скачиваю байты(урл использую из дто файла)
+
+            return ConvertDtoToPokemon(dto, spriteData); //конвертирую дто в покемона
         }
-        public async Task<Pokemon> LoadPokemonByNameAsync(string name) //загрузка одного покемона по имени
+        public async Task<Pokemon> LoadPokemonByNameAsync(string name) //загрузка одного покемона по имени из кэша
         {
             string lowerName = name.ToLower(); //обращаю в нижний регистр
 
@@ -49,7 +65,10 @@ namespace Pokemoshki
 
             string json = await response.Content.ReadAsStringAsync();
             PokeDTO dto = JsonSerializer.Deserialize<PokeDTO>(json);
-            Pokemon pokemon = ConvertDtoToPokemon(dto);
+
+            byte[] spriteData = await DownloadSpriteAsync(dto);
+
+            Pokemon pokemon = ConvertDtoToPokemon(dto, spriteData);
             
             bool alreadyInCache = false;
             foreach (Pokemon cached in cachePokemons) //проверка есть ли уже покемон в кэше
@@ -135,7 +154,7 @@ namespace Pokemoshki
             return result;
         }
         //конвертер из дто файла в покемон класс
-        private Pokemon ConvertDtoToPokemon(PokeDTO dto)
+        private Pokemon ConvertDtoToPokemon(PokeDTO dto, byte[] spriteData)
         {
             string type1 = null;
             string type2 = null;
@@ -172,12 +191,12 @@ namespace Pokemoshki
                 }
             }
 
-            if (dto.sprites != null)
+            if (dto.sprites != null) 
             {
                 spriteUrl = dto.sprites.front_default;
             }
 
-            return new Pokemon(dto.id, dto.name, type1, type2, hp, attack, defense, spAtk, spDef, speed, spriteUrl);
+            return new Pokemon(dto.id, dto.name, type1, type2, hp, attack, defense, spAtk, spDef, speed, spriteUrl, spriteData);
         }
 
         public void SaveCacheToFile() //сохранение кэша в джсон

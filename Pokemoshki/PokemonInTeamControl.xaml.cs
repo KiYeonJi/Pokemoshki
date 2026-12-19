@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.IO;
 
 namespace Pokemoshki
 {
@@ -55,15 +56,33 @@ namespace Pokemoshki
                 AttackText.Text = "ATK: " + pokemon.Attack;
                 DefenseText.Text = "DEF: " + pokemon.Defense;
                 SpeedText.Text = "SPD: " + pokemon.Speed;
-
-                if (!string.IsNullOrEmpty(pokemon.SpriteUrl))
+                
+                //загрузка картинки
+                if (pokemon.SpriteData != null && pokemon.SpriteData.Length > 0) //проверяю есть ли у покемона сохраненные байты картинки
+                {
+                    try
+                    {
+                        BitmapImage bitmap = new BitmapImage();
+                        bitmap.BeginInit(); //начало инициализации
+                        bitmap.StreamSource = new MemoryStream(pokemon.SpriteData); //Uri читал из интернета, MemoryStream — поток в памяти из массива байт
+                        bitmap.CacheOption = BitmapCacheOption.OnLoad; //грузит данные сразу после иниц, закрывает источник после загрузки
+                        bitmap.EndInit(); //конец инициализации картинки, создает ее
+                        PokemonImage.Source = bitmap;
+                    }
+                    catch (Exception)
+                    {
+                        //картинка если не загрузилась то просто пустота будет
+                        PokemonImage.Source = null;
+                    }
+                }
+                else if (!string.IsNullOrEmpty(pokemon.SpriteUrl)) // если байтов нет(картинок из кэша) — гружу по URL как раньше
                 {
                     try
                     {
                         BitmapImage bitmap = new BitmapImage();
                         bitmap.BeginInit();
-                        bitmap.UriSource = new Uri(pokemon.SpriteUrl, UriKind.Absolute);
-                        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                        bitmap.UriSource = new Uri(pokemon.SpriteUrl, UriKind.Absolute); //читаем из инета по url
+                        bitmap.CacheOption = BitmapCacheOption.OnLoad; //грузит данные сразу после иниц, закрывает источник после загрузки
                         bitmap.EndInit();
                         PokemonImage.Source = bitmap;
                     }
@@ -73,6 +92,7 @@ namespace Pokemoshki
                         PokemonImage.Source = null;
                     }
                 }
+
                 RemoveButton.Tag = pokemon.Name; // сохранение имени покемона в тэг кнопки для обработчика
             }
             
@@ -83,7 +103,6 @@ namespace Pokemoshki
             }
 
         }
-
         private void RemoveButton_Click(object sender, RoutedEventArgs e)
         {
             Button button = (Button)sender;

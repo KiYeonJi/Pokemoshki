@@ -8,9 +8,9 @@ using System.IO;
 
 namespace Pokemoshki
 {
-    public class TeamSaver
+    public static class TeamSaver
     {
-        public void SaveTeam(Team team, string filePath)
+        public static void SaveTeam(Team team, string filePath)
         {
             var pokemons = team.GetPokemons();
 
@@ -18,7 +18,7 @@ namespace Pokemoshki
             File.WriteAllText(filePath, json);
         }
 
-        public Team LoadTeam(string filePath)
+        public static Team LoadTeam(string filePath)
         {
             Team newTeam = new Team();
 

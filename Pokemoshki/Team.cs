@@ -8,7 +8,7 @@ namespace Pokemoshki
 {
     public class Team
     {
-        private const int MaxSize = 6; //максимальное колво покемонов в команде
+        private const int MaxSize = 6;
         private List<Pokemon> myPokemons = new List<Pokemon>();
 
         public event EventHandler TeamUpdated; // событие: команда изменилась (добавили/убрали покемона)

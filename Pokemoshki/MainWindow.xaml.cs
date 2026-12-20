@@ -18,10 +18,8 @@ namespace Pokemoshki
         private Team team = new Team();
         private List<Pokemon> enemyTeam = new List<Pokemon>();
 
-        private TeamSaver teamSaver = new TeamSaver();
-
-        private int currentPage = 1; // счетчик страничек
-        private int pokemonOnPage = 21; //кол-во покемонов на странице
+        private int currentPage = 1;
+        private int pokemonOnPage = 21;
         private bool isLoading = false; // переменная которая контролирует загружается щас страница по апи или нет,
                                         // чтобы миллиард параллельных запросов не создать
         
@@ -36,10 +34,16 @@ namespace Pokemoshki
             team.TeamUpdated += Team_BattleTeamUpdated; //для вкладки 3(при смене команды во вкладке 2, 3 тоже будет меняться)(слоты без кнопок)
             UpdateTeamSlots();
 
-            InitializeBattlePanels(); // чтобы в 3 вкладке при запуске событие все равно срабатывало и отрисовывались пустые слоты,
-                                      // даже с учетом того, что команда еще не создана
+            InitializeBattlePanels();
 
             LoadCatalog();
+        }
+        private void AddPokemonCard(Pokemon pokemon) // метод для добавления юзерконтрола карточки в панель
+        {
+            PokemonCardControl card = new PokemonCardControl();
+            card.SetPokemonCard(pokemon);
+            card.AddButtonClicked += Card_AddButtonClicked;
+            PokemonCardsPanel.Children.Add(card);
         }
         //1 вкладка
         private void LoadCatalog()
@@ -73,6 +77,7 @@ namespace Pokemoshki
         //асинхронный метод чтоб юай не зависал
         private async Task LoadFirstPageAsync()
         {
+            PageNum.Text = "1/...";
             try
             {
                 await pokeAPI.LoadPokemonsRangeAsync(1, pokemonOnPage);
@@ -85,6 +90,7 @@ namespace Pokemoshki
                 ShowMessage("Ошибка загрузки: " + ex.Message);
                 NextButton.IsEnabled = true;
                 NextButton.Content = "Вперед";
+                PageNum.Text = "0/1";
             }
         }
 
@@ -102,7 +108,7 @@ namespace Pokemoshki
             {
                 PageNum.Text = "0/1";
                 PrevButton.IsEnabled = false;
-                NextButton.IsEnabled = !isLoading;
+                NextButton.IsEnabled = false;
                 return;
             }
             
@@ -122,10 +128,7 @@ namespace Pokemoshki
 
             foreach (Pokemon pokemon in pagePokemons)
             {
-                PokemonCardControl card = new PokemonCardControl();
-                card.SetPokemonCard(pokemon);
-                card.AddButtonClicked += Card_AddButtonClicked;
-                PokemonCardsPanel.Children.Add(card);
+                AddPokemonCard(pokemon);
             }
             
             PageNum.Text = currentPage.ToString() + "/" + maxPage.ToString(); //сттчик страниц
@@ -177,15 +180,20 @@ namespace Pokemoshki
             TypeFilterComboBox.IsEnabled = false; //блокирую фильтр
             SearchTextBox.IsEnabled = false; //блокирую поиск
 
+            PageNum.Text = currentPage + "/...";
+
             try
             {
                 int nextId = cachedPokemons.Count + 1;
                 int endId = nextId + pokemonOnPage - 1;
 
-                await pokeAPI.LoadPokemonsRangeAsync(nextId, endId);
+                List<Pokemon> loaded = await pokeAPI.LoadPokemonsRangeAsync(nextId, endId);
 
-                currentPage++;
-                DisplayCurrentPage();
+                // увеличиваю currentPage только если что-то загрузилось
+                if (loaded != null && loaded.Count > 0)
+                {
+                    currentPage++;
+                }
             }
             catch (Exception ex)
             {
@@ -198,6 +206,7 @@ namespace Pokemoshki
                 NextButton.Content = "Вперед";
                 TypeFilterComboBox.IsEnabled = true;
                 SearchTextBox.IsEnabled = true;
+                
                 DisplayCurrentPage(); //обновление страницы
             }
         }
@@ -214,7 +223,18 @@ namespace Pokemoshki
                 TypeFilterComboBox.IsEnabled = true;
                 TypeFilterComboBox.Opacity = 1;
                 // читаю актуальный фильтр из комбобокса
-                string currentType = (TypeFilterComboBox.SelectedItem as ComboBoxItem)?.Content as string ?? "Все типы";
+                ComboBoxItem selectedItem = TypeFilterComboBox.SelectedItem as ComboBoxItem;
+                string currentType = "Все типы";
+
+                if (selectedItem != null)
+                {
+                    currentType = selectedItem.Content as string;
+                }
+
+                if (currentType == null)
+                {
+                    currentType = "Все типы";
+                }
                 ApplyTypeFilter(currentType); //применяю то что выбрано в фильтре
                 return;
             }
@@ -232,10 +252,7 @@ namespace Pokemoshki
             {
                 foreach (Pokemon pokemon in result)
                 {
-                    PokemonCardControl card = new PokemonCardControl();
-                    card.SetPokemonCard(pokemon);
-                    card.AddButtonClicked += Card_AddButtonClicked;
-                    PokemonCardsPanel.Children.Add(card);
+                    AddPokemonCard(pokemon);
                 }
                 PageNum.Text = "Найдено: " + result.Count;
             }
@@ -269,10 +286,7 @@ namespace Pokemoshki
                     PokemonCardsPanel.Children.Clear();
                     foreach (Pokemon pokemon in cached)
                     {
-                        PokemonCardControl card = new PokemonCardControl();
-                        card.SetPokemonCard(pokemon);
-                        card.AddButtonClicked += Card_AddButtonClicked;
-                        PokemonCardsPanel.Children.Add(card);
+                        AddPokemonCard(pokemon);
                     }
                     return;
                 }
@@ -292,10 +306,7 @@ namespace Pokemoshki
                     if (pokemon != null)
                     {
                         PokemonCardsPanel.Children.Clear();
-                        PokemonCardControl card = new PokemonCardControl();
-                        card.SetPokemonCard(pokemon);
-                        card.AddButtonClicked += Card_AddButtonClicked;
-                        PokemonCardsPanel.Children.Add(card);
+                        AddPokemonCard(pokemon);
                         PageNum.Text = "Найдено: 1";
                     }
                     else
@@ -320,30 +331,46 @@ namespace Pokemoshki
                 }
             }
         }
-        // Слоты в команде обновляются этим методом. 2 ВКЛАДКА
-        public void UpdateTeamSlots()
+        // метод для создания слотов для карточек команды
+        private PokemonInTeamControl CreateTeamSlot(Pokemon pokemon, bool hideButton)
         {
-            TeamSlotsPanel.Children.Clear();
-            List<Pokemon> pokemons = team.GetPokemons();
-
+            PokemonInTeamControl slot = new PokemonInTeamControl();
+            if (pokemon != null)
+            {
+                slot.SetPokemonCard(pokemon, hideButton);
+                if (!hideButton)
+                    slot.RemoveButtonClicked += Slot_RemoveButtonClicked;
+            }
+            else
+            {
+                slot.SetPokemonCard(null, hideButton);
+            }
+            return slot;
+        }
+        // метод для заполнения панели слотами
+        private void FillPanel(Panel panel, List<Pokemon> pokemons, bool hideButton)
+        {
+            panel.Children.Clear();
             for (int i = 0; i < 6; i++)
             {
-                PokemonInTeamControl slot = new PokemonInTeamControl();
-
+                Pokemon pokemon;
                 if (i < pokemons.Count)
                 {
-                    slot.SetPokemonCard(pokemons[i]);
-                    slot.RemoveButtonClicked += Slot_RemoveButtonClicked;
+                    pokemon = pokemons[i];
                 }
                 else
                 {
-                    slot.SetPokemonCard(null); // пустой слот
+                    pokemon = null;
                 }
-
-                TeamSlotsPanel.Children.Add(slot);
+                panel.Children.Add(CreateTeamSlot(pokemon, hideButton));
             }
+        }
+        // Слоты в команде обновляются этим методом. 2 ВКЛАДКА
+        public void UpdateTeamSlots()
+        {
+            FillPanel(TeamSlotsPanel, team.GetPokemons(), false);
 
-            Title.Text = "Моя команда (" + pokemons.Count + "/6)";
+            Title.Text = "Моя команда (" + team.GetPokemons().Count + "/6)";
         }
         private void Team_TeamUpdated(object sender, EventArgs e)
         {
@@ -382,7 +409,7 @@ namespace Pokemoshki
             {
                 try
                 {
-                    teamSaver.SaveTeam(team, dialog.FileName);
+                    TeamSaver.SaveTeam(team, dialog.FileName);
                     MessageBox.Show("Команда сохранена в файл:\n" + dialog.FileName);
                 }
                 catch (Exception ex)
@@ -403,7 +430,7 @@ namespace Pokemoshki
             {
                 try
                 {
-                    Team loadedTeam = teamSaver.LoadTeam(dialog.FileName);
+                    Team loadedTeam = TeamSaver.LoadTeam(dialog.FileName);
 
                     if (loadedTeam.Count == 0)
                     {
@@ -546,10 +573,7 @@ namespace Pokemoshki
 
             foreach (Pokemon pokemon in filtered)
             {
-                PokemonCardControl card = new PokemonCardControl();
-                card.SetPokemonCard(pokemon);
-                card.AddButtonClicked += Card_AddButtonClicked;
-                PokemonCardsPanel.Children.Add(card);
+                AddPokemonCard(pokemon);
             }
 
             PageNum.Text = "Найдено: " + filtered.Count;
@@ -571,17 +595,7 @@ namespace Pokemoshki
                 return;
             }
 
-            EnemyTeamBattlePanel.Children.Clear();
-            
-            for (int i = 0; i < 6; i++)
-            {
-                PokemonInTeamControl card = new PokemonInTeamControl();
-                if (i < enemyTeam.Count)
-                    card.SetPokemonCard(enemyTeam[i], true);
-                else
-                    card.SetPokemonCard(null, true);
-                EnemyTeamBattlePanel.Children.Add(card);
-            }
+            FillPanel(EnemyTeamBattlePanel, enemyTeam, true);
 
             BattleResultText.Text = "Команда противника сгенерирована.";
         }
@@ -614,6 +628,7 @@ namespace Pokemoshki
             {
                 result += "Команды примерно равны по силе.\n\n";
             }
+            
             //доп. инфа о командах
             //BST команд
             int bstA = 0; 
@@ -696,24 +711,13 @@ namespace Pokemoshki
         private void Team_BattleTeamUpdated(object sender, EventArgs e) //обработчик, подписаный на то же событие TeamUpdated,
                                                                         // с помощью которого обновляется моя команда вкладки 3
         {
-            var myTeamForBattle = team.GetPokemons();
-
-            MyTeamBattlePanel.Children.Clear();
-            
-            for (int i = 0; i < 6; i++)
-            {
-                PokemonInTeamControl card = new PokemonInTeamControl();
-                if (i < myTeamForBattle.Count)
-                    card.SetPokemonCard(myTeamForBattle[i], true);
-                else
-                    card.SetPokemonCard(null, true); // пустой слот с плюсиком
-                MyTeamBattlePanel.Children.Add(card);
-            }
+            FillPanel(MyTeamBattlePanel, team.GetPokemons(), true);
         }
         // инициализация слотов команд вкладки 3: 6 пустых слотов с плюсиками сразу при запуске программы
         private void InitializeBattlePanels()
         {
-            Team_BattleTeamUpdated(null, EventArgs.Empty); //ручной вызов обработчика события, чтобы не словить нулл в панели раньше времени
+            Team_BattleTeamUpdated(null, EventArgs.Empty); //ручной вызов обработчика события, из-за отсутствия изменений в
+                                                           //команде, само по себе событие не сработает и слоты не отрисуются при запуске
             for (int i = 0; i < 6; i++)
             {
                 PokemonInTeamControl slot = new PokemonInTeamControl();

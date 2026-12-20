@@ -22,7 +22,7 @@ namespace Pokemoshki
         public string SpriteUrl { get; private set; }
         public byte[] SpriteData { get; private set; } //для оптимизации загрузки картинок добавляю свойство - массив байтов,
                                                        //которое будет картинку покемона хранить (кэшируем типа, чтобы оттуда подгружала программа,
-                                                       //а не каждый раз по урл)
+                                                       //а не каждый раз по урл обращаться)
 
         public virtual double GetRoleMultiplier()
         {

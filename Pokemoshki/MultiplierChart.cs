@@ -39,86 +39,72 @@ namespace Pokemoshki
                 { "water", 2 }, { "electric", 0.5 }, { "grass", 0.5 },
                 { "ground", 0 }, { "flying", 2 }, { "dragon", 0.5 }
             };
-            //травяной атакует
                 chart["grass"] = new Dictionary<string, double>
             {
                 { "fire", 0.5 }, { "water", 2 }, { "grass", 0.5 }, { "poison", 0.5 },
                 { "ground", 2 }, { "flying", 0.5 }, { "bug", 0.5 }, { "rock", 2 },
                 { "dragon", 0.5 }, { "steel", 0.5 }
             };
-            //ледяной атакует
                 chart["ice"] = new Dictionary<string, double>
             {
                 { "fire", 0.5 }, { "water", 0.5 }, { "grass", 2 }, { "ice", 0.5 },
                 { "ground", 2 }, { "flying", 2 }, { "dragon", 2 }, { "steel", 0.5 }
             };
-            //борящийся/боевой хз атакует
                 chart["fighting"] = new Dictionary<string, double>
             {
                 { "normal", 2 }, { "ice", 2 }, { "poison", 0.5 }, { "flying", 0.5 },
                 { "psychic", 0.5 }, { "bug", 0.5 }, { "rock", 2 }, { "ghost", 0 },
                 { "dark", 2 }, { "steel", 2 }, { "fairy", 0.5 }
             };
-            //яд атакует
                 chart["poison"] = new Dictionary<string, double>
             {
                 { "grass", 2 }, { "poison", 0.5 }, { "ground", 0.5 }, { "rock", 0.5 },
                 { "ghost", 0.5 }, { "steel", 0 }, { "fairy", 2 }
             };
-            //земляной атакует
                 chart["ground"] = new Dictionary<string, double>
             {
                 { "fire", 2 }, { "electric", 2 }, { "grass", 0.5 }, { "poison", 2 },
                 { "flying", 0 }, { "bug", 0.5 }, { "rock", 2 }, { "steel", 2 }
             };
-            //летающий
                 chart["flying"] = new Dictionary<string, double>
             {
                 { "electric", 0.5 }, { "grass", 2 }, { "fighting", 2 },
                 { "bug", 2 }, { "rock", 0.5 }, { "steel", 0.5 }
             };
-            //психический
                 chart["psychic"] = new Dictionary<string, double>
             {
                 { "fighting", 2 }, { "poison", 2 }, { "psychic", 0.5 }, { "dark", 0 },
                 { "steel", 0.5 }
             };
-            //насекомое
                 chart["bug"] = new Dictionary<string, double>
             {
                 { "fire", 0.5 }, { "grass", 2 }, { "fighting", 0.5 }, { "poison", 0.5 },
                 { "flying", 0.5 }, { "psychic", 2 }, { "ghost", 0.5 }, { "dark", 2 },
                 { "steel", 0.5 }, { "fairy", 0.5 }
             };
-            //каменный
                 chart["rock"] = new Dictionary<string, double>
             {
                 { "fire", 2 }, { "ice", 2 }, { "fighting", 0.5 }, { "ground", 0.5 },
                 { "flying", 2 }, { "bug", 2 }, { "steel", 0.5 }
             };
-            //призрак
                 chart["ghost"] = new Dictionary<string, double>
             {
                 { "normal", 0 }, { "psychic", 2 }, { "ghost", 2 }, { "dark", 0.5 }
             };
-            //дракон
                 chart["dragon"] = new Dictionary<string, double>
             {
                 { "dragon", 2 }, { "steel", 0.5 }, { "fairy", 0 }
             };
-            //темный
                 chart["dark"] = new Dictionary<string, double>
             {
                 { "fighting", 0.5 }, { "psychic", 2 }, { "ghost", 2 },
                 { "dark", 0.5 }, { "fairy", 0.5 }
             };
-            //стальной
                 chart["steel"] = new Dictionary<string, double>
             {
                 { "fire", 0.5 }, { "water", 0.5 }, { "electric", 0.5 }, { "ice", 2 },
                 { "rock", 2 }, { "steel", 0.5 }, { "fairy", 2 }
             };
-            //фея
             chart["fairy"] = new Dictionary<string, double>
             {
                 { "fire", 0.5 }, { "fighting", 2 }, { "poison", 0.5 },

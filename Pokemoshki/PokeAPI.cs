@@ -24,7 +24,9 @@ namespace Pokemoshki
         {
             return File.Exists(cacheFilePath);
         }
-        private async Task<byte[]> DownloadSpriteAsync(PokeDTO dto) // метод для оптимизации подгрузки картинок. Task потому что асинхронный
+        private async Task<byte[]> DownloadSpriteAsync(PokeDTO dto) // метод для подгрузки картинок - массив байтов.
+                                                                    // ЈЅОΝ οт ΡοkеΑΡΙ содержит толькο URL кapтинки, а не caму картинку, поэтому чтобы 
+                                                                    // получить caму картинку(байты), нужно сделать oтдельный ΗΤΤΡ-запрοс пο этому URL
         {
             if (dto.sprites == null || string.IsNullOrEmpty(dto.sprites.front_default)) return null;
             try
@@ -47,7 +49,7 @@ namespace Pokemoshki
                                                                         //Возвращает HttpResponseMessage - объект с ответом сервера.
             response.EnsureSuccessStatusCode(); //проверка на ошибку
 
-            string json = await response.Content.ReadAsStringAsync(); //читаю ответ как строку
+            string json = await response.Content.ReadAsStringAsync(); //читаю ответ как строку(получаю текст джсон)
             PokeDTO dto = JsonSerializer.Deserialize<PokeDTO>(json); //сериализую в дто класс
 
             byte[] spriteData = await DownloadSpriteAsync(dto); //скачиваю байты(урл использую из дто файла)
@@ -91,31 +93,31 @@ namespace Pokemoshki
         {
             List<Pokemon> result = new List<Pokemon>();
 
-            for (int id = startId; id <= endId; id++) //для каждого айди в диапазоне
+            for (int id = startId; id <= endId; id++)
             {
                 try
                 {
                     Pokemon cached = null;
-                    foreach (Pokemon p in cachePokemons)
+                    foreach (Pokemon p in cachePokemons) //ищу в кэше
                     {
                         if (p.Id == id)
                         {
-                            cached = p;
+                            cached = p; //сохраняю переменную
                             break;
                         }
                     }
 
-                    if (cached != null) //ищем в кэше
+                    if (cached != null)  // по переменной понимаю: уже в кэше - беру оттуда
                     {
-                        result.Add(cached); // уже в кэше - берём оттуда
+                        result.Add(cached);
                     }
                     else
                     {
-                        Pokemon pokemon = await LoadPokemonByIdAsync(id);  // нет в кэше — грузим из API по айди
+                        Pokemon pokemon = await LoadPokemonByIdAsync(id);  // нет в кэше — гружу покемона из API по айди
                         result.Add(pokemon);
                         
                         bool alreadyInCache = false;
-                        foreach (Pokemon p in cachePokemons) //проверка есть ли уже покемон в кэше
+                        foreach (Pokemon p in cachePokemons) //повторная проверка есть ли уже покемон в кэше
                         {
                             if (p.Id == pokemon.Id)
                             {

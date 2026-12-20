@@ -189,11 +189,6 @@ namespace Pokemoshki
 
                 List<Pokemon> loaded = await pokeAPI.LoadPokemonsRangeAsync(nextId, endId);
 
-                // увеличиваю currentPage только если что-то загрузилось
-                if (loaded != null && loaded.Count > 0)
-                {
-                    currentPage++;
-                }
             }
             catch (Exception ex)
             {
@@ -206,7 +201,14 @@ namespace Pokemoshki
                 NextButton.Content = "Вперед";
                 TypeFilterComboBox.IsEnabled = true;
                 SearchTextBox.IsEnabled = true;
-                
+
+                //проверяю, что в кэше достаточно покемонов для следующей страницы
+                cachedPokemons = pokeAPI.GetCachedPokemons();
+                if (cachedPokemons.Count >= (currentPage + 1) * pokemonOnPage)
+                {
+                    currentPage++; // увеличиваю currentPage только если да
+                }
+
                 DisplayCurrentPage(); //обновление страницы
             }
         }
